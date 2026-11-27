@@ -436,7 +436,8 @@ for(const dialog of $$('dialog')){
 }
 $('#campaign-pieces').innerHTML=[7,9,2].map(id=>{
   const p=byId.get(id);
-  return '<button class="campaign-piece" data-action="product" data-id="'+id+'">'+itemImage(p)+'<span>'+p.name+'</span></button>';
+  return '<button class="campaign-piece" data-action="product" data-id="'+id+'"><span class="campaign-photo">'+itemImage(p)+
+    '</span><span class="campaign-meta"><span class="campaign-name">'+p.name+'</span><span class="campaign-price">'+rupees(p.price)+'</span></span></button>';
 }).join('');
 renderCatalog();
 refreshBag();
