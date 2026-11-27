@@ -1,0 +1,61 @@
+/* Expanded catalog controls and the campaign's scroll sequence. */
+.wardrobe-choice{min-width:0;margin:0 0 .3rem;padding:0;border:0}
+.wardrobe-choice legend{margin-bottom:.55rem;font-size:.9rem;font-weight:700}
+.wardrobe-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+.wardrobe-options label{position:relative;cursor:pointer}
+.wardrobe-options input{position:absolute;inset:.5rem auto auto .5rem;width:1px;height:1px;opacity:0;margin:0}
+.wardrobe-options span{display:block;padding:.62rem .68rem;border:1px solid var(--line);background:#fdfaf4;min-height:57px;line-height:1.22;transition:background-color 150ms var(--ease),border-color 150ms var(--ease)}
+.wardrobe-options small{display:block;margin-top:.25rem;font-size:.75rem;color:var(--muted);font-weight:500}
+.wardrobe-options label:hover span{background:#f2e6e9}
+.wardrobe-options input:checked+span{border-color:var(--wine);background:#eddee3;color:var(--wine)}
+.wardrobe-options input:focus-visible+span{outline:2px solid var(--wine);outline-offset:3px}
+.stylist-form> .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shop-controls{grid-template-columns:1.35fr repeat(4,minmax(0,1fr))}
+.shop-controls label:nth-child(n+6){grid-row:2}
+.product-brand{font-size:.75rem!important;font-weight:650;color:var(--muted);letter-spacing:.025em}
+.grid-colors,.variant-swatches{display:flex;align-items:center;gap:.38rem;flex-wrap:wrap;margin-top:.28rem}
+.grid-swatch,.variant-swatch{padding:0;background:var(--swatch);border:1px solid #2a221f55;border-radius:50%;flex:none}
+.grid-swatch{width:17px;height:17px}
+.grid-swatch:hover,.grid-swatch.is-displayed{outline:1px solid var(--ink);outline-offset:2px}
+.variant-swatch{width:27px;height:27px}
+.variant-swatch:hover,.variant-swatch[aria-pressed=true]{outline:2px solid var(--wine);outline-offset:2px}
+.variant-swatches{gap:.54rem}
+.more-colors{font-size:.78rem;font-weight:700;padding:.25rem .35rem}
+#product-more{margin:1.65rem auto 0;display:flex}
+.product-detail>img{align-self:start;height:auto;aspect-ratio:1;object-fit:cover}
+.swap-filter{display:block;margin-top:.65rem;max-width:12rem}
+.swap-shell{max-height:min(76svh,750px);overflow:auto}
+
+.campaign-window{display:none}
+.campaign-reveal{position:relative}
+.campaign-reveal .campaign-rail{border:0}
+.campaign-stage{border-bottom:1px solid var(--line)}
+.hero-image,.hero-content{transform-origin:50% 48%}
+.has-campaign .campaign-reveal{height:132svh}
+.has-campaign .campaign-stage{
+ position:sticky;top:72px;height:calc(80svh - 72px);min-height:385px;
+ isolation:isolate;overflow:hidden;display:grid;align-items:center;background:var(--paper);
+}
+.has-campaign .campaign-window{
+ display:block;position:absolute;z-index:2;inset:0;transform-origin:42% 50%;
+ overflow:hidden;background:#2b1726;pointer-events:none;
+}
+.campaign-window img{width:100%;height:100%;object-fit:cover;object-position:center 14%;transform:scale(1.04)}
+.has-campaign .campaign-rail{width:min(100% - 7rem,1280px);padding-block:2.8rem}
+.campaign-piece img{filter:saturate(.88)}
+.campaign-piece:hover img{filter:none}
+@media(max-width:1050px){.has-campaign .campaign-rail{width:calc(100% - 3.5rem)}.shop-controls{grid-template-columns:repeat(3,minmax(0,1fr))}.shop-controls label:nth-child(n+6){grid-row:auto}}
+@media(max-width:760px){
+ .has-campaign .campaign-reveal{height:124svh}
+ .has-campaign .campaign-stage{top:60px;height:calc(77svh - 60px);min-height:340px}
+ .has-campaign .campaign-rail{width:calc(100% - 2rem);padding-block:2.3rem}
+ .campaign-window img{object-position:78% 37%}
+ .shop-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid-swatch{width:16px;height:16px}
+}
+@media(max-height:490px){
+ .has-campaign .campaign-reveal{height:auto}
+ .has-campaign .campaign-stage{position:relative;top:auto;height:auto;min-height:0}
+ .has-campaign .campaign-window{display:none}
+}
+@media(max-width:420px){.product-detail>img{max-height:240px;object-fit:contain}.wardrobe-options span{padding-inline:.5rem}}

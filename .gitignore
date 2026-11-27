@@ -1,0 +1,7 @@
+node_modules/
+art/
+.qa/
+.env
+.env.*
+!.env.example
+*.zip

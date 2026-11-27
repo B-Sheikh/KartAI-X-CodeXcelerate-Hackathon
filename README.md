@@ -1,41 +1,24 @@
-# Will It Fit?
+# Afterform
 
-Will It Fit? helps you complete outfits with clothes you already own. Upload a few wardrobe photos, describe a piece you're missing, and get outfit ideas alongside a shortlist of matching products from online stores, including independent sellers. You can then send the shortlist to yourself on WhatsApp.
+[Live demo](https://afterform-style.reedyraven2.chatgpt.site/) · [Original Will It Fit? concept](docs/will-it-fit-concept.md)
 
-**Status:** Hackathon concept. The scope and integrations below describe the planned prototype.
+Afterform is a mobile-friendly fashion storefront and outfit stylist. The 112-style, 1,858-colorway demo collection includes clothing, shoes, bags, eyewear, scarves, and accessories.
 
-## Problem
+## Run locally
 
-Shopping for a single piece often starts with a specific question: “What would go with the clothes I already have?” Answering it means switching between outfit inspiration, product searches, and store pages to check prices and sizes. Independent boutiques and small clothing brands can be easy to miss during that search, even when they stock a good match.
+From this directory, run `python -m http.server 4176 --directory dist`, then open `http://127.0.0.1:4176`. No build, API key, or external service is required. Publish the contents of `dist` to a static web host.
 
-Will It Fit? starts with the outfit you want to wear and helps you find the piece that completes it.
+## Demo
+
+1. Open **AI Stylist** and enter “Four looks for a product pitch under ₹6,000.”
+2. Select Male (Menswear) and clothing size M, build the looks, and use the swap button beside the shirt. Try manual replacement, removal, undo, and add-to-bag.
+3. In **Style a piece**, choose **Try with a blue shirt**, or upload a centered garment photo. Choose the garment type and matching category, and confirm the estimated color.
+4. Scroll through the campaign reveal. In the store, filter for Shirts or Anime Tee, select a color, and add that exact variant to your bag.
 
 ## How it works
 
-1. **Add what you own.** Upload photos of a few garments. The styling agent suggests tags such as item type, color, and pattern. You can correct them before searching.
-2. **Describe the missing piece.** Enter a specific item, such as “a cream linen overshirt under ₹2,000,” or ask the styling agent what would complete your outfit. Add your size, occasion, and budget.
-3. **Compare store listings.** Will It Fit? searches its supported catalog and shows product links, seller names, listed prices, and size availability when provided. It separates listings that match the request from alternatives and explains the differences.
-4. **See how to style it.** The agent builds outfits around the uploaded clothes and explains how each shortlisted piece fits the occasion. If your existing clothes already work for the occasion, it can suggest a complete outfit using those pieces.
-5. **Save it to WhatsApp.** Preview a summary with the product links, listed prices, and styling notes, then open WhatsApp to send it.
+A local intent classifier recognizes common style briefs. The recommendation engine ranks curated menswear, womenswear, or unisex outfit formulas against the occasion, palette, clothing and shoe sizes, and budget. Replacements stay inside the slot’s approved garment choices. Each result explains the outfit formula and uses purchasable demo catalog items. Image color is estimated on-device by sampling foreground pixels near the center of the photo and comparing them to color prototypes. The shopper can correct the color and garment type. The system selects catalog products and can suggest fewer looks when filters limit the available combinations.
 
-## How small sellers participate
+Inventory, product photography, prices, and checkout are illustrative. The cart is stored in the current browser. Uploaded garment photos are processed in the browser and are not sent to a server.
 
-- **Simple onboarding.** For the prototype, a seller can supply a CSV or product links with the product name, price, available sizes, and order URL.
-- **Visibility for relevant matches.** Independent sellers appear in the main results when their items fit the search and can also be found with an independent-seller filter. Matching uses the shopper's item, size, budget, and style preferences.
-- **Direct traffic to the seller.** Each product card names the shop and links to its own product page. The seller handles checkout and fulfilment.
-
-## Hackathon build plan
-
-| Step | Deliverable |
-| --- | --- |
-| 1. Build the shopper flow | Mobile-friendly photo upload, editable garment tags, and a short form for the missing piece. |
-| 2. Connect the styling agent | Use a vision-capable model to tag garments, suggest outfit combinations, and turn the shopper's description into search filters. |
-| 3. Add product discovery | Import a curated catalog with independent and larger stores. Filter by requested item, budget, and known sizes, then rank by outfit fit. Use the catalog for product details and label any missing availability information. |
-| 4. Add WhatsApp sharing | Generate a preview and open WhatsApp with a prefilled message. The shopper confirms the send. Explore automated, opt-in delivery after the prototype. |
-| 5. Validate the demo | Test a full upload-to-share flow, an independent seller appearing in the results, an unavailable size, and a search with no close match. |
-
-The MVP uses a curated catalog with direct store links. Broader product discovery can follow through retailer APIs and seller feeds.
-
-## Demo scenario
-
-A shopper uploads black jeans, a white T-shirt, and white sneakers. They want an overshirt for a casual college event, in size M, under ₹2,000. Will It Fit? suggests a light neutral overshirt, looks for listings that meet the constraints, and shows how to layer it with the uploaded clothes. The shopper can open an independent seller's product page or share the shortlist and outfit notes to WhatsApp.
+Campaign and product imagery was generated with built-in ImageGen using fashion campaign, editorial triptych, and studio contact-sheet prompts. Colorway previews preserve the studio photo composition and are digitally recolored. The storefront uses fictional labels and original graphic artwork. Optimized WebP assets are in `dist/assets`. Fonts are distributed under their accompanying OFL files.

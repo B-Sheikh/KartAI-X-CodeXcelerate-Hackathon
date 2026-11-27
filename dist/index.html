@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#21151e">
+<meta name="description" content="Shop independent fashion edits and build a shoppable look around your plans or a piece you already own.">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/edition.css">
+<title>AFTERFORM — The way you wear it</title>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="announcement"><span>THE AFTER HOURS EDIT</span><a href="#edits">Explore the collection</a></div>
+<header class="masthead">
+  <nav class="nav shell" aria-label="Main">
+    <div class="nav-links"><a href="#shop" data-shop="all">Shop</a><a href="#edits">The Edits</a><a href="#shop" data-shop="sale">Sale</a></div>
+    <button class="icon-btn mobile-menu" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav" data-icon="menu"></button>
+    <a class="wordmark" href="#main" aria-label="Afterform home">AFTERFORM<span>.</span></a>
+    <div class="nav-actions">
+      <a class="nav-studio" href="#studio"><span data-icon="spark"></span> AI Stylist</a>
+      <button class="icon-btn nav-search" aria-label="Search products" data-action="search" data-icon="search"></button>
+      <button class="icon-btn bag-btn" aria-label="Shopping bag, 0 items" data-action="cart"><span data-icon="bag"></span><span id="bag-count">0</span></button>
+    </div>
+  </nav>
+  <nav id="mobile-nav" class="mobile-links" aria-label="Mobile navigation" hidden><a href="#shop" data-shop="all">Shop</a><a href="#edits">The Edits</a><a href="#shop" data-shop="sale">Sale</a><a href="#studio">AI Stylist</a><button data-action="search">Search</button></nav>
+</header>
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+  <img src="/assets/campaign.webp" alt="Fashion campaign with a burgundy trench coat against pink-lit architecture" class="hero-image" fetchpriority="high">
+  <div class="hero-shade"></div>
+  <div class="hero-content shell">
+    <h1 id="hero-title">The way<br> you <em>wear it.</em></h1>
+    <p>Find the pieces that feel like you. Style a whole look around where you’re going.</p>
+    <div class="hero-actions"><a class="btn btn-light" href="#studio"><span data-icon="spark"></span> Style a look</a><a class="hero-link" href="#shop" data-shop="all">Explore the store</a></div>
+  </div>
+  <a href="#campaign-look" class="hero-credit"><span class="hero-credit-line"></span> SCROLL THE CAMPAIGN</a>
+</section>
+<div class="category-band"><nav class="shell" aria-label="Shop by category">
+  <a href="#shop" data-shop="Tops">Tops</a><a href="#shop" data-shop="Bottoms">Bottoms</a><a href="#shop" data-shop="Dresses">Dresses</a><a href="#shop" data-shop="Outerwear">Tailoring &amp; layers</a><a href="#shop" data-shop="Shoes">Shoes</a><a href="#shop" data-shop="Accessories">Accessories</a>
+</nav></div>
+<section class="campaign-reveal" id="campaign-look" aria-labelledby="campaign-title">
+  <div class="campaign-stage">
+    <div class="campaign-window" aria-hidden="true"><img src="/assets/campaign.webp" alt="" loading="lazy"></div>
+    <div class="campaign-rail shell">
+      <div class="campaign-intro"><h2 id="campaign-title">From the<br> <em>campaign.</em></h2><p>Shop the trench, the shades, and a bag to finish the look.</p></div>
+      <div class="campaign-pieces" id="campaign-pieces"></div>
+    </div>
+  </div>
+</section>
+<section class="edits shell" id="edits" aria-labelledby="edits-title">
+  <div class="section-head"><h2 id="edits-title">Shop by <em>occasion.</em></h2><a class="text-link" href="#shop" data-shop="all">Explore all products</a></div>
+  <div class="edit-grid">
+    <a class="edit" href="#shop" data-shop="edit:formal"><img src="/assets/edit-formal.webp" alt="Tailored charcoal suit and blue shirt" loading="lazy"><div><h3>The Work Edit</h3><p>Meetings, pitches &amp; big firsts</p></div></a>
+    <a class="edit" href="#shop" data-shop="edit:party"><img src="/assets/edit-party.webp" alt="Red evening outfit with wine handbag" loading="lazy"><div><h3>After Hours</h3><p>Parties, dinners &amp; late plans</p></div></a>
+    <a class="edit" href="#shop" data-shop="edit:casual"><img src="/assets/edit-casual.webp" alt="Weekender look with white tee and denim" loading="lazy"><div><h3>Off the Clock</h3><p>Weekends &amp; everyday dressing</p></div></a>
+  </div>
+</section>
+<section id="studio" class="studio" aria-labelledby="studio-title">
+  <div class="shell studio-inner">
+    <div class="studio-header"><h2 id="studio-title">The Styling <em>Room.</em></h2><p>Choose a wardrobe, then tell us where you’re going or start with a piece you own.</p></div>
+    <div class="studio-layout">
+      <form id="stylist" class="stylist-form">
+        <div class="mode-controls" aria-label="Styling mode">
+          <button type="button" class="mode is-active" data-mode="occasion" aria-pressed="true"><span data-icon="spark"></span> Dress me for…</button>
+          <button type="button" class="mode" data-mode="photo" aria-pressed="false"><span data-icon="camera"></span> Style a piece</button>
+        </div>
+        <fieldset class="wardrobe-choice">
+          <legend>Who are you styling?</legend>
+          <div class="wardrobe-options">
+            <label><input type="radio" value="menswear" name="wardrobe" required><span>Male <small>Menswear</small></span></label>
+            <label><input type="radio" value="womenswear" name="wardrobe"><span>Female <small>Womenswear</small></span></label>
+            <label><input type="radio" value="mixed" name="wardrobe"><span>Other <small>Unisex edits</small></span></label>
+          </div>
+        </fieldset>
+        <div id="photo-fields" hidden>
+          <label class="upload" for="garment-file"><span id="upload-icon" data-icon="camera"></span><img id="photo-preview" alt="Uploaded garment" hidden><span><strong id="upload-name">Upload a garment photo</strong><small>Up to 15 MB · Photo stays on this device</small></span></label>
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" id="garment-file" class="sr-only">
+          <div class="image-actions"><button type="button" id="camera-trigger" class="text-link">Take a photo</button><button type="button" id="sample-photo" class="text-link">Try with a blue shirt</button></div>
+          <input type="file" accept="image/*" capture="environment" id="camera-file" class="sr-only" tabindex="-1">
+          <div class="form-grid photo-options"><label>Piece in the photo<select id="own-category"><option value="Tops">Top / shirt</option><option value="Bottoms">Bottoms</option><option>Dresses</option><option>Outerwear</option><option>Shoes</option><option>Accessories</option></select></label><label>Find me<select id="match-category"><option value="all">A complete look</option><option value="Bottoms">Trousers, skirts &amp; more</option><option>Tops</option><option value="Outerwear">A layer</option><option>Shoes</option><option>Accessories</option></select></label></div>
+        </div>
+        <label for="style-prompt" id="prompt-label">What are you dressing for?</label>
+        <textarea id="style-prompt" rows="3" placeholder="A big product pitch. I want to look polished and feel comfortable." maxlength="500"></textarea>
+        <div class="prompt-ideas" id="prompt-ideas"><button type="button" data-prompt="A professional meeting to pitch a product">Product pitch</button><button type="button" data-prompt="A graduation party, polished and festive">Graduation</button><button type="button" data-prompt="A casual weekend coffee and a walk">Weekend</button></div>
+        <div class="form-grid">
+          <label>Looks<select id="look-count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+          <label>Budget<select id="budget"><option value="0">Any budget</option><option value="3000">Under ₹3,000</option><option value="4500">Under ₹4,500</option><option value="6000">Under ₹6,000</option><option value="8000">Under ₹8,000</option></select></label>
+          <label>Clothing size<select id="style-size"><option value="">Any size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></label>
+          <label>UK shoe size<select id="shoe-size"><option value="">Any size</option><option>UK 5</option><option>UK 6</option><option>UK 7</option><option>UK 8</option><option>UK 9</option><option>UK 10</option></select></label>
+        </div>
+        <button class="btn btn-wine" id="generate" type="submit"><span data-icon="spark"></span><span>Build my looks</span></button>
+        <p class="form-message" id="style-feedback" aria-live="polite"></p>
+      </form>
+      <div id="style-results" class="results">
+        <div class="results-placeholder">
+          <div class="sample-flatlay"><img src="/assets/p03.webp" alt="" loading="lazy"><img src="/assets/p10.webp" alt="" loading="lazy"><img src="/assets/p02.webp" alt="" loading="lazy"></div>
+          <p>Your looks will appear here.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="shop shell" id="shop" aria-labelledby="shop-title">
+  <div class="section-head"><h2 id="shop-title">The <em>store.</em></h2><button class="text-link" type="button" data-shop="sale">Shop deals</button></div>
+  <div class="shop-controls">
+    <label class="search-field"><span data-icon="search"></span><input id="search" type="search" placeholder="Search products" aria-label="Search products"></label>
+    <label><span class="sr-only">Category</span><select id="category-filter"><option value="all">All categories</option><option>Tops</option><option>Bottoms</option><option>Dresses</option><option>Outerwear</option><option>Shoes</option><option>Accessories</option></select></label>
+    <label><span class="sr-only">Style</span><select id="type-filter"><option value="">All styles</option></select></label>
+    <label><span class="sr-only">Label</span><select id="brand-filter"><option value="">All labels</option></select></label>
+    <label><span class="sr-only">Color</span><select id="color-filter"><option value="">All colors</option></select></label>
+    <label><span class="sr-only">Size</span><select id="size-filter"><option value="">All sizes</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option value="One size">One size</option><option value="UK 5">UK 5</option><option value="UK 6">UK 6</option><option value="UK 7">UK 7</option><option value="UK 8">UK 8</option><option value="UK 9">UK 9</option><option value="UK 10">UK 10</option></select></label>
+    <label><span class="sr-only">Maximum price</span><select id="price-filter"><option value="0">Any price</option><option value="1000">Up to ₹1,000</option><option value="2000">Up to ₹2,000</option><option value="3000">Up to ₹3,000</option><option value="4000">Up to ₹4,000</option></select></label>
+    <label><span class="sr-only">Sort</span><select id="sort"><option value="featured">Featured</option><option value="trending">Trending</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
+  </div>
+  <div class="shop-status"><p id="product-count" aria-live="polite"></p><button type="button" id="reset-filters" class="text-link" hidden>Clear filters</button></div>
+  <div id="product-grid" class="product-grid"></div>
+  <button type="button" class="btn btn-outline" id="product-more" hidden>Show more styles</button>
+</section>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="wordmark" href="#main">AFTERFORM<span>.</span></a><p>Fashion storefront demo. Prices, inventory, and checkout are illustrative.</p><a href="#studio">Try the AI stylist</a></div></footer>
+<dialog id="product-dialog" class="dialog product-dialog" aria-labelledby="product-title"></dialog>
+<dialog id="swap-dialog" class="dialog swap-dialog" aria-labelledby="swap-title"></dialog>
+<dialog id="cart-dialog" class="dialog cart-dialog" aria-labelledby="cart-title"></dialog>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="/app.js"></script>
+<script type="module" src="/edition.js"></script>
+</body>
+</html>
