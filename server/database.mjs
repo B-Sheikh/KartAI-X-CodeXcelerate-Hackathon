@@ -14,6 +14,8 @@ export async function openDatabase(env) {
     const pool=new pg.Pool({connectionString:env.DATABASE_URL,max:4,idleTimeoutMillis:10000,connectionTimeoutMillis:12000});
     pool.on('error',()=>console.error('Idle database connection closed.'));
     await pool.query(schema);
+    await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS whatsapp_user_id TEXT');
+    await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS users_whatsapp_user_id ON users(whatsapp_user_id)');
     async function query(sql,params) {
       let index=0;
       return pool.query(sql.replace(/\?/g,()=>'$'+(++index)),params);
@@ -28,6 +30,10 @@ export async function openDatabase(env) {
   if(file!==':memory:') mkdirSync(dirname(file),{recursive:true});
   const db=new DatabaseSync(file);
   db.exec('PRAGMA journal_mode=WAL;'+schema);
+  if(!db.prepare('PRAGMA table_info(users)').all().some(column=>column.name==='whatsapp_user_id')) {
+    db.exec('ALTER TABLE users ADD COLUMN whatsapp_user_id TEXT');
+  }
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_whatsapp_user_id ON users(whatsapp_user_id)');
   return {
     get:async(sql,...params)=>db.prepare(sql).get(...params),
     run:async(sql,...params)=>db.prepare(sql).run(...params)

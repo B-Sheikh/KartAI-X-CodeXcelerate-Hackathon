@@ -14,20 +14,33 @@ export function whatsapp({origin,get,run,hash,secret,chat,raw,error}) {
     await run('UPDATE users SET code=?,expires=? WHERE id=?',hash(code),Date.now()+600000,user.id);
     return 'https://wa.me/'+env.WHATSAPP_NUMBER+'?text='+encodeURIComponent('LINK '+code);
   }
-  async function replyTo(message,phone) {
+  async function replyTo(message,phone,bsuid) {
     const body=clean(message.text?.body,1200);
     const code=body.match(/^LINK ([a-f0-9]{48})$/i);
-    const user=await get('SELECT * FROM users WHERE phone=?',phone);
+    const [byIdentity,byPhone]=await Promise.all([
+      bsuid?get('SELECT * FROM users WHERE whatsapp_user_id=?',bsuid):null,
+      phone?get('SELECT * FROM users WHERE phone=?',phone):null
+    ]);
+    if((byIdentity&&byPhone&&byIdentity.id!==byPhone.id)||
+      (bsuid&&byPhone?.whatsapp_user_id&&byPhone.whatsapp_user_id!==bsuid)) {
+      console.warn('WhatsApp linking blocked: conflicting sender identifiers.');
+      return 'This WhatsApp account conflicts with an existing connection. Disconnect WhatsApp in your Afterform profile before linking again.';
+    }
+    const user=byIdentity||byPhone;
     if(code) {
       const digest=hash(code[1].toLowerCase());
       const owner=await get('SELECT id FROM users WHERE code=? AND expires>?',digest,Date.now());
-      if(!owner||(user&&user.id!==owner.id)) return 'That code expired or this number is already linked. Manage the connection in your Afterform style profile.';
-      const linked=await run('UPDATE users SET phone=?,code=NULL,expires=NULL,revision=revision+1 WHERE id=? AND code=? AND expires>?',phone,owner.id,digest,Date.now());
+      if(!owner||(user&&user.id!==owner.id)) {
+        console.warn('WhatsApp link rejected: expired or replaced code, or sender already linked.');
+        return 'That code expired or this sender is already linked. Manage the connection in your Afterform style profile.';
+      }
+      const linked=await run('UPDATE users SET phone=?,whatsapp_user_id=?,code=NULL,expires=NULL,revision=revision+1 WHERE id=? AND code=? AND expires>?',phone,bsuid,owner.id,digest,Date.now());
       if(!linked.changes) return 'This link expired. Generate a fresh link in your Afterform style profile.';
+      console.info('WhatsApp link confirmed.');
       return 'Your Afterform stylist is connected. Tell me what you’re dressing for in your own words. Send STOP to disconnect.';
     }
     if(/^stop$/i.test(body)) {
-      if(user) await run('UPDATE users SET phone=NULL,code=NULL,revision=revision+1 WHERE id=? AND phone=?',user.id,phone);
+      if(user) await run('UPDATE users SET phone=NULL,whatsapp_user_id=NULL,code=NULL,revision=revision+1 WHERE id=? AND revision=?',user.id,user.revision);
       return 'WhatsApp styling disconnected.';
     }
     if(!user) return 'Open your Afterform style profile and link WhatsApp to start chatting with your stylist.';
@@ -38,15 +51,19 @@ export function whatsapp({origin,get,run,hash,secret,chat,raw,error}) {
       (turn.link?'\nReview your order on Afterform: '+turn.link:'');
   }
   async function deliver(message) {
-    const phone=message.from;
+    const phone=typeof message.from==='string'&&/^\d{8,15}$/.test(message.from)?message.from:null;
+    const bsuid=typeof message.from_user_id==='string'&&/^[A-Z]{2}\.[A-Za-z0-9_-]{1,120}$/.test(message.from_user_id)?message.from_user_id:null;
     const id=message.id;
-    if(!/^\d{8,15}$/.test(phone||'')||typeof id!=='string') return;
+    if((!phone&&!bsuid)||typeof id!=='string') {
+      console.warn('WhatsApp message skipped: no supported sender or message identifier.');
+      return;
+    }
     if(processing.has(id)) throw error(503,'Message is processing.');
     processing.add(id);
     try {
       const previous=await get('SELECT reply,sent FROM inbound WHERE id=?',id);
       if(previous?.sent) return;
-      const reply=previous?.reply ?? await replyTo(message,phone);
+      const reply=previous?.reply ?? await replyTo(message,phone,bsuid);
       if(!previous) {
         await run('DELETE FROM inbound WHERE created < ?',Math.floor(Date.now()/1000)-604800);
         await run('INSERT INTO inbound(id,reply) VALUES (?,?)',id,reply);
@@ -54,7 +71,7 @@ export function whatsapp({origin,get,run,hash,secret,chat,raw,error}) {
       const response=await fetch('https://graph.facebook.com/'+env.WHATSAPP_GRAPH_VERSION+'/'+env.WHATSAPP_PHONE_ID+'/messages',{
         method:'POST',signal:AbortSignal.timeout(10000),
         headers:{Authorization:'Bearer '+env.WHATSAPP_TOKEN,'Content-Type':'application/json'},
-        body:JSON.stringify({messaging_product:'whatsapp',to:phone,type:'text',text:{body:reply,preview_url:false}})
+        body:JSON.stringify({messaging_product:'whatsapp',...(phone?{to:phone}:{recipient:bsuid}),type:'text',text:{body:reply,preview_url:false}})
       });
       if(!response.ok) throw new Error('WhatsApp delivery failed ('+response.status+').');
       await run('UPDATE inbound SET sent=1 WHERE id=?',id);
@@ -70,10 +87,16 @@ export function whatsapp({origin,get,run,hash,secret,chat,raw,error}) {
     const payload=await raw(req,1048576);
     const signature=req.headers['x-hub-signature-256']||'';
     const expected='sha256='+createHmac('sha256',env.WHATSAPP_APP_SECRET).update(payload).digest('hex');
-    if(!/^sha256=[a-f0-9]{64}$/.test(signature)||!timingSafeEqual(Buffer.from(signature),Buffer.from(expected))) throw error(403,'Invalid signature.');
+    if(!/^sha256=[a-f0-9]{64}$/.test(signature)||!timingSafeEqual(Buffer.from(signature),Buffer.from(expected))) {
+      console.warn('WhatsApp webhook rejected: invalid signature.');
+      throw error(403,'Invalid signature.');
+    }
     for(const entry of JSON.parse(payload).entry||[]) {
       for(const {value} of entry.changes||[]) {
-        if(value?.metadata?.phone_number_id!==env.WHATSAPP_PHONE_ID) continue;
+        if(value?.metadata?.phone_number_id!==env.WHATSAPP_PHONE_ID) {
+          if(value?.messages?.length) console.warn('WhatsApp webhook skipped: Phone Number ID does not match.');
+          continue;
+        }
         for(const message of value.messages||[]) await deliver(message);
       }
     }
