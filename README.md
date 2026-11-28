@@ -1,24 +1,95 @@
-# Afterform
+<p align="center"><img src="dist/assets/mark.svg" width="58" alt="Afterform mark"></p>
 
-[Live demo](https://afterform-style.reedyraven2.chatgpt.site/) · [Original Will It Fit? concept](docs/will-it-fit-concept.md)
+<h1 align="center">AFTERFORM</h1>
 
-Afterform is a mobile-friendly fashion storefront and outfit stylist. The 112-style, 1,858-colorway demo collection includes clothing, shoes, bags, eyewear, scarves, and accessories.
+<p align="center">A fashion storefront that builds outfits around an occasion or a garment you already own.</p>
 
-## Run locally
+<p align="center"><a href="https://afterform-style.reedyraven2.chatgpt.site/">Storefront preview</a> · <a href="#run-locally">Run locally</a> · <a href="docs/hosted-stylist.md">Hosting and integrations</a></p>
 
-Use Node.js 24 or newer. From this directory, run `npm ci`, copy `.env.example` to `.env`, and run `npm start`. Open `http://localhost:4176`. Store browsing and the original look builder work without credentials. See [hosted stylist setup](docs/hosted-stylist.md) for public hosting, phone photo transfer, personal chat, accounts, and WhatsApp.
+![Afterform’s burgundy campaign homepage with the storefront navigation and Styling Room entry point](docs/media/storefront.webp)
 
-## Demo
+Afterform is Team Passive Money’s prototype for the **KartAI × CodeXcelerate** hackathon. It brings outfit discovery and shopping into the same flow. Shoppers can build a look from **112 styles and 1,858 colorways**, swap a single piece, choose sizes, and add the outfit to a demo bag.
 
-1. Open **AI Stylist** and enter “Four looks for a product pitch under ₹6,000.”
-2. Select Male (Menswear) and clothing size M, build the looks, and use the swap button beside the shirt. Try manual replacement, removal, undo, and add-to-bag.
-3. In **Style a piece**, choose **Try with a blue shirt**, or upload a centered garment photo. Choose the garment type and matching category, and confirm the estimated color.
-4. Scroll through the campaign reveal. In the store, filter for Shirts or Anime Tee, select a color, and add that exact variant to your bag.
+## Try it
+
+1. **Build an outfit.** Open the Styling Room, choose a wardrobe, and enter “Four looks for a product pitch under ₹6,000.” Select size M and compare the looks.
+2. **Revise one piece.** Regenerate or replace the shirt manually. With hosted AI configured, sign in and open **Don’t like your look?** to request a change in chat.
+3. **Style something you own.** Choose **Style a piece** and try the sample blue shirt, upload a photo, or use the laptop’s **Use my phone** QR flow. Confirm the detected color and choose what you want to match.
+4. **Shop the result.** Select sizes, add the look to your bag, and complete the simulated checkout.
+
+![The Styling Room displaying four pitch-meeting looks, a coordinated navy outfit, and the in-panel revision form](docs/media/styling-room.webp)
 
 ## How it works
 
-A local intent classifier recognizes common style briefs. The recommendation engine ranks curated menswear, womenswear, or unisex outfit formulas against the occasion, palette, clothing and shoe sizes, and budget. Replacements stay inside the slot’s approved garment choices. Each result explains the outfit formula and uses purchasable demo catalog items. Image color is estimated on-device by sampling foreground pixels near the center of the photo and comparing them to color prototypes. The shopper can correct the color and garment type. The system selects catalog products and can suggest fewer looks when filters limit the available combinations.
+The browser ranks curated outfit formulas using the occasion, wardrobe, color palette, sizes, and budget. Garment photos are sampled for color in the browser, and shoppers can correct the result. Manual swaps and AI-requested single-piece swaps use the same catalog constraints.
 
-Inventory, product photography, prices, and checkout are illustrative. The cart is stored in the current browser. Color estimation runs in the browser. When a shopper chooses QR transfer, the server temporarily holds a resized photo in memory until the laptop retrieves it or the transfer expires.
+The optional hosted stylist supports account-based conversations and revisions inside the outfit panel. It interprets the shopping brief, while Afterform uses its own catalog to resolve recommendations. A configured WhatsApp integration can carry the conversation into WhatsApp and return a link for reviewing an outfit on the storefront.
 
-Campaign and product imagery was generated with built-in ImageGen using fashion campaign, editorial triptych, and studio contact-sheet prompts. Colorway previews preserve the studio photo composition and are digitally recolored. The storefront uses fictional labels and original graphic artwork. Optimized WebP assets are in `dist/assets`. Fonts are distributed under their accompanying OFL files.
+```mermaid
+flowchart LR
+    Browser["Browser storefront and Styling Room"]
+    Catalog["Catalog and outfit rules"]
+    Bag["Browser-local demo bag"]
+    Node["Node.js server"]
+    Data[("SQLite or PostgreSQL")]
+    Model["Hugging Face Inference"]
+    Phone["Standalone phone upload"]
+    WhatsApp["WhatsApp Business Cloud API"]
+
+    Browser --> Catalog
+    Catalog --> Bag
+    Browser -->|"Accounts, chat, revisions, QR"| Node
+    Node -->|"Profiles, sessions, recent chat"| Data
+    Node -->|"Optional language model"| Model
+    Node -->|"Uses catalog for hosted recommendations"| Catalog
+    Phone -->|"One-time photo upload"| Node
+    WhatsApp <-->|"Signed webhooks and replies"| Node
+```
+
+### Phone-to-laptop photo transfer
+
+On a laptop, Afterform creates a one-time QR link. The phone opens a standalone camera or file picker and sends a resized, re-encoded photo. The server keeps the photo in memory until the laptop retrieves it or the five-minute session expires.
+
+<p><img src="docs/media/phone-transfer.webp" width="280" alt="Mobile Afterform upload page with a blue shirt preview and a Send to my laptop button"></p>
+
+```mermaid
+sequenceDiagram
+    participant Laptop
+    participant Server as Afterform server
+    participant Phone
+    Laptop->>Server: Create a transfer
+    Server-->>Laptop: QR link and private retrieval key
+    Note over Laptop,Phone: Shopper scans the QR link
+    Phone->>Server: Upload the re-encoded photo
+    Laptop->>Server: Retrieve the photo
+    Server-->>Laptop: Return photo and end the transfer
+    Note over Laptop: Estimate garment color in the browser
+```
+
+## Run locally
+
+Requires **Node.js 24+**.
+
+```sh
+npm ci
+npm start
+```
+
+Open [http://localhost:4176](http://localhost:4176). Run `npm test` to check catalog imagery, wardrobe and occasion rules, outfit constraints, and swaps.
+
+| Feature | Requirements |
+| --- | --- |
+| Store, manual look builder, local photo matching, demo checkout | Runs locally with no provider credentials |
+| Accounts and saved preferences | Node server with SQLite by default or PostgreSQL via `DATABASE_URL` |
+| QR photo transfer across devices | An origin both devices can reach |
+| Personal chat and in-panel look revisions | A signed-in account and a configured `HF_TOKEN` |
+| WhatsApp stylist | Hosted AI, WhatsApp Business credentials, and a public HTTPS webhook |
+
+The storefront preview linked above is the static demo. Run the Node app for server features. See the [hosting guide](docs/hosted-stylist.md) and the [.env example](.env.example) for configuration. Inventory and pricing are illustrative. Checkout is simulated.
+
+## Project links
+
+- [Original Will It Fit? concept](docs/will-it-fit-concept.md)
+- [Hosted stylist and WhatsApp setup](docs/hosted-stylist.md)
+- [Design notes](DESIGN.md)
+- [GPL-3.0 license](LICENSE)
