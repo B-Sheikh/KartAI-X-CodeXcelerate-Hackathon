@@ -1,18 +1,24 @@
 import {createHmac,timingSafeEqual} from 'node:crypto';
 import {rupees} from '../dist/catalog.js';
 import {clean,hostedStylistConfigured} from './stylist.mjs';
+import {twilioSandbox} from './twilio-whatsapp.mjs';
 
 export function whatsapp({origin,get,run,hash,secret,chat,raw,error}) {
   const env=process.env;
-  const ready=Boolean(origin.startsWith('https:')&&hostedStylistConfigured()&&env.WHATSAPP_TOKEN&&/^\d+$/.test(env.WHATSAPP_PHONE_ID||'')&&
+  const transport=env.WHATSAPP_TRANSPORT||'meta';
+  const sandbox=twilioSandbox({origin,raw,error,deliver});
+  const metaReady=Boolean(env.WHATSAPP_TOKEN&&/^\d+$/.test(env.WHATSAPP_PHONE_ID||'')&&
     env.WHATSAPP_APP_SECRET&&env.WHATSAPP_VERIFY_TOKEN&&/^v\d+\.0$/.test(env.WHATSAPP_GRAPH_VERSION||'')&&/^\d{8,15}$/.test(env.WHATSAPP_NUMBER||''));
+  const ready=Boolean(origin.startsWith('https:')&&hostedStylistConfigured()&&
+    (transport==='twilio'?sandbox.ready:transport==='meta'&&metaReady));
   const processing=new Set();
 
   async function link(user) {
     if(!ready) throw error(503,'WhatsApp is unavailable.');
     const code=secret();
     await run('UPDATE users SET code=?,expires=? WHERE id=?',hash(code),Date.now()+600000,user.id);
-    return 'https://wa.me/'+env.WHATSAPP_NUMBER+'?text='+encodeURIComponent('LINK '+code);
+    const number=transport==='twilio'?sandbox.number:env.WHATSAPP_NUMBER;
+    return 'https://wa.me/'+number+'?text='+encodeURIComponent('LINK '+code);
   }
   async function replyTo(message,phone,bsuid) {
     const body=clean(message.text?.body,1200);
@@ -50,7 +56,7 @@ export function whatsapp({origin,get,run,hash,secret,chat,raw,error}) {
       (turn.noMatch?'\nNo catalog look fits those filters right now.':'')+
       (turn.link?'\nReview your order on Afterform: '+turn.link:'');
   }
-  async function deliver(message) {
+  async function deliver(message,send,onChatFailure) {
     const phone=typeof message.from==='string'&&/^\d{8,15}$/.test(message.from)?message.from:null;
     const bsuid=typeof message.from_user_id==='string'&&/^[A-Z]{2}\.[A-Za-z0-9_-]{1,120}$/.test(message.from_user_id)?message.from_user_id:null;
     const id=message.id;
@@ -58,27 +64,40 @@ export function whatsapp({origin,get,run,hash,secret,chat,raw,error}) {
       console.warn('WhatsApp message skipped: no supported sender or message identifier.');
       return;
     }
-    if(processing.has(id)) throw error(503,'Message is processing.');
+    if(processing.has(id)) return;
     processing.add(id);
     try {
       const previous=await get('SELECT reply,sent FROM inbound WHERE id=?',id);
       if(previous?.sent) return;
-      const reply=previous?.reply ?? await replyTo(message,phone,bsuid);
+      let reply=previous?.reply;
+      if(!previous) {
+        try { reply=await replyTo(message,phone,bsuid); }
+        catch(reason) {
+          if(!onChatFailure) throw reason;
+          console.warn('WhatsApp stylist could not generate a reply.');
+          reply=onChatFailure;
+        }
+      }
       if(!previous) {
         await run('DELETE FROM inbound WHERE created < ?',Math.floor(Date.now()/1000)-604800);
         await run('INSERT INTO inbound(id,reply) VALUES (?,?)',id,reply);
       }
-      const response=await fetch('https://graph.facebook.com/'+env.WHATSAPP_GRAPH_VERSION+'/'+env.WHATSAPP_PHONE_ID+'/messages',{
+      await send(phone,bsuid,reply);
+      await run('UPDATE inbound SET sent=1 WHERE id=?',id);
+    } finally { processing.delete(id); }
+  }
+  async function sendMeta(phone,bsuid,reply) {
+    const response=await fetch('https://graph.facebook.com/'+env.WHATSAPP_GRAPH_VERSION+'/'+env.WHATSAPP_PHONE_ID+'/messages',{
         method:'POST',signal:AbortSignal.timeout(10000),
         headers:{Authorization:'Bearer '+env.WHATSAPP_TOKEN,'Content-Type':'application/json'},
         body:JSON.stringify({messaging_product:'whatsapp',...(phone?{to:phone}:{recipient:bsuid}),type:'text',text:{body:reply,preview_url:false}})
       });
       if(!response.ok) throw new Error('WhatsApp delivery failed ('+response.status+').');
-      await run('UPDATE inbound SET sent=1 WHERE id=?',id);
-    } finally { processing.delete(id); }
   }
   async function webhook(req,res,url) {
     if(!ready) throw error(503,'WhatsApp is unavailable.');
+    if(url.pathname===sandbox.path&&transport==='twilio') return sandbox.webhook(req,res,url);
+    if(url.pathname!=='/webhooks/whatsapp'||transport!=='meta') throw error(404,'WhatsApp webhook is inactive.');
     if(req.method==='GET') {
       if(url.searchParams.get('hub.mode')!=='subscribe'||url.searchParams.get('hub.verify_token')!==env.WHATSAPP_VERIFY_TOKEN) throw error(403,'Verification failed.');
       return res.end(url.searchParams.get('hub.challenge')||'');
@@ -97,7 +116,7 @@ export function whatsapp({origin,get,run,hash,secret,chat,raw,error}) {
           if(value?.messages?.length) console.warn('WhatsApp webhook skipped: Phone Number ID does not match.');
           continue;
         }
-        for(const message of value.messages||[]) await deliver(message);
+        for(const message of value.messages||[]) await deliver(message,sendMeta);
       }
     }
     res.end('OK');

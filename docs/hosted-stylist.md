@@ -28,6 +28,18 @@ Open **Style a piece**. On a phone, use **Take a photo** to open the device's ca
 
 ## WhatsApp Business Cloud API
 
+### Twilio Sandbox demo
+
+An eligible adult project administrator can activate the [Twilio Sandbox for WhatsApp](https://www.twilio.com/docs/whatsapp/sandbox) in the legacy Twilio Console. It uses a shared sender and is available to participants who join the sandbox. Each demo phone scans the sandbox QR and sends Twilio's prefilled join message before linking to Afterform.
+
+- In **Render → afterform → Environment**, set `WHATSAPP_TRANSPORT=twilio`, set `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN` from the same Twilio account, and set `TWILIO_WHATSAPP_NUMBER` to the sandbox sender's actual phone number in international digits without the plus sign. Keep the existing AI provider and database settings. Save and deploy the commit containing the Twilio integration.
+- In **Twilio Sandbox settings → When a Message Comes in**, enter `https://afterform.onrender.com/webhooks/twilio/whatsapp`, select **POST**, and save. If using a different host, use the exact public HTTPS origin configured for Afterform. The server checks Twilio's webhook signature against this URL.
+- Sign in to the site, select **Link WhatsApp**, and send the fresh prefilled link message to the sandbox from your joined phone. Then ask for an outfit in the same WhatsApp conversation. Render logs `WhatsApp link confirmed.` after saving the connection and `Twilio accepted a WhatsApp reply.` when Twilio accepts an outgoing reply.
+- Open the site just before the demo to wake a sleeping Render Free instance. Afterform acknowledges requests before generating replies, so replies may arrive after a short delay. A server restart can interrupt an in-flight reply. In that case, resend your message. Twilio sandbox participants need to rejoin after three days.
+- To return to the Meta integration, set `WHATSAPP_TRANSPORT=meta` and redeploy with the Meta settings below.
+
+### Meta setup
+
 Have an eligible business administrator configure the Meta app. Start in [Meta for Developers → My Apps](https://developers.facebook.com/apps/). Use **Create App → Connect with customers through WhatsApp** and select the business portfolio. For an app that already has the WhatsApp use case, open **Use cases → Connect with customers through WhatsApp → Customize**. Then open **Quickstart → Start using the API**. This opens **API Setup**, where you connect a Messaging account if prompted. [Meta Cloud API quickstart](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started)
 
 In **API Setup**, choose the test number under **From**, add and verify your test recipient under **To**, then click **Generate access token** and **Send message**. Once the sample message arrives, enter these settings in the Render service's **Environment** tab and redeploy.

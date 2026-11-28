@@ -98,7 +98,7 @@ const server=createServer(async(req,res)=>{
   try {
     const url=new URL(req.url,origin);
     const path=url.pathname;
-    if(path==='/webhooks/whatsapp') return await wa.webhook(req,res,url);
+    if(path==='/webhooks/whatsapp'||path==='/webhooks/twilio/whatsapp') return await wa.webhook(req,res,url);
     if(path.startsWith('/api/photo-transfer/')) return await transfer(req,res,path);
     if(!path.startsWith('/api/')) {
       if(!['GET','HEAD'].includes(req.method)) throw error(405,'Method unavailable.');
