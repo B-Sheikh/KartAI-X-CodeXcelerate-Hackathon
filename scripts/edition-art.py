@@ -62,7 +62,7 @@ if campaign.exists():
     with Image.open(campaign) as image:
         save(image.convert("RGB"), "hero-edition.webp", 1600, 86)
 crop_sheet("looks2.png", 3, 1, ["look-street.webp", "look-tailor.webp", "look-night.webp"], 650)
-for first, name in [(33,"catalog3.png"),(49,"catalog4.png"),(65,"catalog5.png"),(81,"catalog6.png"),(97,"catalog7.png")]:
+for first, name in [(33,"catalog3.png"),(49,"catalog4.png"),(65,"catalog5.png"),(81,"catalog6.png"),(97,"catalog7.png"),(113,"catalog8.png"),(129,"catalog9.png")]:
     crop_sheet(name, 4, 4, [f"p{index:02}.webp" for index in range(first, first + 16)], 420)
 
 js = "import {colors,products} from './dist/catalog.js'; console.log(JSON.stringify({colors,products}));"

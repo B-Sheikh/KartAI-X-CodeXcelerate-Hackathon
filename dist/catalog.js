@@ -110,7 +110,39 @@ const rows = [
   ["The Studio Crew","Tops","Black",790,0,"casual","A plain heavyweight tee with a clean neckline.","Tee","Common Thread"],
   ["The Longline Trench","Outerwear","Camel",2890,3490,"casual formal","A softly fitted trench with an easy long hem.","Coat","Linework"],
   ["The Satin Column Skirt","Bottoms","Beige",1790,0,"party formal","A full-length bias-cut satin skirt.","Skirt","Soft Exit"],
-  ["The Softstep Flat","Shoes","Chocolate",1490,0,"formal casual party","A simple leather ballet flat with a low profile.","Flat","Soft Exit"]
+  ["The Softstep Flat","Shoes","Chocolate",1490,0,"formal casual party","A simple leather ballet flat with a low profile.","Flat","Soft Exit"],
+  ["Verde Wrap Midi","Dresses","Emerald",2490,0,"party casual","A wrap-front midi with a defined waist and a softly draped skirt.","Wrap Dress","Soft Exit"],
+  ["Squareline A-Line","Dresses","Navy",2790,0,"formal party","A square neckline and a structured A-line silhouette.","Midi Dress","Soft Exit"],
+  ["Velvet Nocturne","Dresses","Burgundy",3290,0,"party","A long velvet dress with a softly reflective finish.","Maxi Dress","Soft Exit"],
+  ["Ivory Garden Dress","Dresses","Ivory",2890,0,"party casual","An embroidered tea dress with a relaxed skirt.","Midi Dress","Soft Exit"],
+  ["Cap Toe Oxford","Shoes","Black",2490,0,"formal solemn","A closed-lace formal shoe with a stitched cap toe.","Dress Shoe","Linework"],
+  ["Cognac Brogue","Shoes","Camel",2590,0,"formal party","A leather dress shoe with perforated brogue detailing.","Dress Shoe","Linework"],
+  ["Aster Slingback","Shoes","Black",1990,0,"formal party","A pointed slingback with a low, stable heel.","Pump","Linework"],
+  ["Ruby Mary Jane","Shoes","Red",1890,0,"party casual","A polished flat with a low heel and a single strap.","Flat","Linework"],
+  ["The Ledger Work Tote","Accessories","Taupe",1890,0,"formal casual","A structured tote with tall handles and room for daily essentials.","Bag","Common Thread"],
+  ["Crescent Shoulder Bag","Accessories","Black",1590,0,"party formal","A compact crescent-shaped bag with a short shoulder strap.","Bag","Common Thread"],
+  ["Chamber Quilted Clutch","Accessories","Ivory",1450,0,"party","A quilted occasion clutch with a clean fold-over flap.","Bag","Common Thread"],
+  ["Fern Zip Crossbody","Accessories","Green",1490,0,"casual","A compact zip-top bag with a crossbody strap.","Bag","Common Thread"],
+  ["Regent Stripe Tie","Accessories","Blue",790,0,"formal","A fine stripe tie for a crisp shirt and tailored jacket.","Tie","Common Thread"],
+  ["Dotline Silk Tie","Accessories","Burgundy",790,0,"formal party","A dotted tie in deep wine.","Tie","Common Thread"],
+  ["Black Evening Bowtie","Accessories","Black",590,0,"formal party","A pre-shaped bowtie for evening tailoring.","Tie","Common Thread"],
+  ["Olive Woven Tie","Accessories","Olive",690,0,"formal","An understated woven tie with a matte finish.","Tie","Common Thread"],
+  ["Roundhouse Optical","Accessories","Brown",1090,0,"formal casual","Round tortoiseshell frames with a soft profile.","Eyewear","Common Thread"],
+  ["Archive Browline","Accessories","Black",1190,0,"formal casual","Optical frames with a defined upper rim.","Eyewear","Common Thread"],
+  ["Silver Aviator","Accessories","Silver",1290,0,"casual party","Metal aviator frames with a slim double bridge.","Eyewear","Common Thread"],
+  ["Redshift Sunglasses","Accessories","Red",990,0,"casual party","Narrow rectangular frames in a glossy finish.","Eyewear","Common Thread"],
+  ["Tide Pleat Maxi","Dresses","Blue",2890,0,"party","A softly pleated maxi with a fluid skirt.","Maxi Dress","Soft Exit"],
+  ["Blush Day Wrap","Dresses","Pink",2390,0,"casual party","An easy wrap dress with sleeves and a defined waist.","Wrap Dress","Soft Exit"],
+  ["Olive Belted Midi","Dresses","Olive",2590,0,"casual formal","A belted midi with clean lines and a relaxed fit.","Midi Dress","Soft Exit"],
+  ["The High Column Dress","Dresses","Black",2790,0,"formal party solemn","A high-neck column dress with a straight skirt.","Midi Dress","Soft Exit"],
+  ["Chocolate Monk Shoe","Shoes","Chocolate",2690,0,"formal party","A closed leather dress shoe with buckle fastening.","Dress Shoe","Linework"],
+  ["Forma Ballet Flat","Shoes","Black",1690,0,"formal casual","A low-profile ballet flat with a rounded toe.","Flat","Linework"],
+  ["Suede Court Pump","Shoes","Chocolate",2190,0,"formal party","A soft suede pump with a structured heel.","Pump","Linework"],
+  ["Patent Derby","Shoes","Black",2790,0,"formal party solemn","Glossy open-lace dress shoes with a simple profile.","Dress Shoe","Linework"],
+  ["Caramel Bucket Bag","Accessories","Camel",1690,0,"casual party","A compact bucket bag with a drawstring top.","Bag","Common Thread"],
+  ["Silver Night Clutch","Accessories","Silver",1590,0,"party","A small metallic clutch for evening outfits.","Bag","Common Thread"],
+  ["The Document Case","Accessories","Black",2490,0,"formal","A structured briefcase with a clean top handle.","Bag","Common Thread"],
+  ["Woven Atelier Bag","Accessories","Chocolate",1790,0,"casual party","A shoulder bag with a woven finish and soft shape.","Bag","Common Thread"]
 ];
 
 export const colors = {
@@ -144,7 +176,7 @@ const brands = ['Linework','Common Thread','Trackline','Court Standard','Soft Ex
 const types = {1:'Blazer',3:'Shirt',4:'Trousers',5:'Tee',6:'Jeans',7:'Coat',8:'Loafer',10:'Trousers',11:'Midi Dress',12:'Blazer',13:'Skirt',15:'Sneaker',17:'Shirt',18:'Bomber',21:'Jumpsuit',22:'Knitwear',23:'Shorts',24:'Joggers',25:'Crop Top',29:'Skirt',30:'Boot'};
 const clothes = ['XS','S','M','L','XL','XXL'];
 const footwear = ['UK 5','UK 6','UK 7','UK 8','UK 9','UK 10'];
-const limitedVariants = new Set([8,9,15,16,20,26,28,30,31,32,37,48,50,63,65,67,71,78,80,82,93,95,96,101,106]);
+const limitedVariants = new Set([8,9,15,16,20,26,28,30,31,32,37,48,50,63,65,67,71,78,80,82,93,95,96,101,106,127,129,130,131,132]);
 const topCodes = [32,36,51,37,44,48,55,0,1,2,6,10,14,19,22,26,29];
 const originalId = index => index + 1;
 const imageStem = style => 'p' + String(style).padStart(2,'0');

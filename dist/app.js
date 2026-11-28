@@ -64,7 +64,7 @@ function renderCatalog(){
   const query=search.value.toLowerCase().trim().split(/\s+/).filter(Boolean).map(word=>aliases[word]||word.replace(/s$/,''));
   const edit=state.view.startsWith('edit:')?state.view.slice(5):'';
   const matches=products.flatMap(p=>{
-    if((state.view==='sale'&&!p.regular)||(edit&&!p.edits.includes(edit))||
+    if((state.view==='new'&&p.styleId<=112)||(state.view==='sale'&&!p.regular)||(edit&&!p.edits.includes(edit))||
       (category.value!=='all'&&category.value!==p.category)||(brand.value&&brand.value!==p.brand)||
       (type.value&&type.value!==p.type)||(size.value&&!p.sizes.includes(size.value))||
       (Number(price.value)&&p.price>Number(price.value))) return [];
@@ -75,19 +75,23 @@ function renderCatalog(){
   if(sort.value==='price-low')matches.sort((a,b)=>a.price-b.price);
   if(sort.value==='price-high')matches.sort((a,b)=>b.price-a.price);
   if(sort.value==='trending'||sort.value==='featured')matches.sort((a,b)=>b.trend-a.trend);
-  const labels={sale:'Sale',formal:'The Work Edit',party:'After Hours',casual:'Off the Clock'};
+  const labels={new:'New arrivals',sale:'Sale',formal:'The Work Edit',party:'After Hours',casual:'Off the Clock'};
   const label=labels[edit||state.view];
   const colorways=matches.reduce((total,p)=>total+(color.value?1:p.colors.length),0);
   $('#product-count').textContent=matches.length+(matches.length===1?' style':' styles')+' · '+colorways.toLocaleString('en-IN')+' colorways'+(label?' · '+label:'');
   $('#reset-filters').hidden=![state.view!=='all',category.value!=='all',color.value,size.value,brand.value,type.value,Number(price.value),query.length,sort.value!=='featured'].some(Boolean);
   $('#product-grid').innerHTML=matches.length?matches.slice(0,state.limit).map(productCard).join(''):
     '<div class="empty-product"><h3>No pieces found.</h3><p>Try a different search or clear the filters.</p><button class="btn btn-outline" data-action="clear">Clear filters</button></div>';
+  document.querySelectorAll('.shop-shortcuts button').forEach(button=>{
+    const active=state.view!=='all'?state.view:category.value!=='all'?category.value:type.value?'type:'+type.value:'all';
+    button.setAttribute('aria-pressed',String(button.dataset.shop===active));
+  });
   subset.hidden=matches.length<=state.limit;
   subset.textContent='Show '+Math.min(20,Math.max(0,matches.length-state.limit))+' more styles';
 }
 function filterShop(value){
-  state.view=value==='sale'||value.startsWith('edit:')?value:'all';
-  category.value=value==='sale'||value==='all'||value.includes(':')?'all':value;
+  state.view=value==='sale'||value==='new'||value.startsWith('edit:')?value:'all';
+  category.value=value==='sale'||value==='new'||value==='all'||value.includes(':')?'all':value;
   search.value=color.value=size.value=brand.value='';
   type.value=value.startsWith('type:')?value.slice(5):'';
   price.value='0';

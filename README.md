@@ -8,7 +8,7 @@
 
 ![Afterform’s burgundy campaign homepage with the storefront navigation and Styling Room entry point](docs/media/storefront.webp)
 
-Afterform is Team Passive Money’s prototype for the **KartAI × CodeXcelerate** hackathon. It brings outfit discovery and shopping into the same flow. Shoppers can build a look from **112 styles and 1,858 colorways**, swap a single piece, choose sizes, and add the outfit to a demo bag.
+Afterform is Team Passive Money’s prototype for the **KartAI × CodeXcelerate** hackathon. It brings outfit discovery and shopping into the same flow. Shoppers can build a look from **144 styles and 2,307 colorways**, swap a single piece, choose sizes, and add the outfit to a demo bag.
 
 ## Try it
 
