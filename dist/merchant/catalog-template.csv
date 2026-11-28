@@ -1,0 +1,10 @@
+sku,product_name,part_type,compatible_models,product_url,image_url,aliases,length_mm,width_mm,match_mode,sizes,audience,color,tags
+AF-BLZ-NV,Navy tailored blazer,blazer,,http://localhost:4176/merchant-sample.html#AF-BLZ-NV,http://localhost:4176/assets/p12.webp,jacket,,,recommendation,S|M|L|XL,Menswear,Navy,formal|office|meeting|tailoring
+AF-OXF-BL,Blue Oxford shirt,shirt,,http://localhost:4176/merchant-sample.html#AF-OXF-BL,http://localhost:4176/assets/p03.webp,button-down,,,recommendation,XS|S|M|L|XL|XXL,Unisex,Blue,office|cotton|formal
+AF-DRS-RD,Red satin midi dress,dress,,http://localhost:4176/merchant-sample.html#AF-DRS-RD,http://localhost:4176/assets/p11.webp,midi dress,,,recommendation,XS|S|M|L,Womenswear,Red,party|evening|satin
+AF-LOAF-BK,Black patent loafer,shoe,,http://localhost:4176/merchant-sample.html#AF-LOAF-BK,http://localhost:4176/assets/p08.webp,loafers,,,recommendation,UK 5|UK 6|UK 7|UK 8,Unisex,Black,formal|dress shoes
+PT-OAK-400,"Oak rear leg, short",rear leg,CH-100,http://localhost:4176/merchant-sample.html#PT-OAK-400,http://localhost:4176/merchant/oak-leg.webp,back leg,400,,compatibility,,,Oak,furniture
+PT-OAK-450,"Oak rear leg, long",rear leg,CH-100,http://localhost:4176/merchant-sample.html#PT-OAK-450,http://localhost:4176/merchant/oak-leg.webp,back leg,450,,compatibility,,,Oak,furniture
+PT-WAL-420,Walnut rear leg,rear leg,CH-200,http://localhost:4176/merchant-sample.html#PT-WAL-420,http://localhost:4176/merchant/walnut-leg.webp,back leg,420,,compatibility,,,Walnut,furniture
+TL-PH2,Phillips PH2 screwdriver,screwdriver,PH2,http://localhost:4176/merchant-sample.html#TL-PH2,http://localhost:4176/merchant/phillips-driver.webp,driver|phillips driver,,,compatibility,,,Amber,tools
+TL-T25,Torx T25 screwdriver,screwdriver,T25,http://localhost:4176/merchant-sample.html#TL-T25,http://localhost:4176/merchant/torx-driver.webp,driver|torx driver,,,compatibility,,,Forest,tools

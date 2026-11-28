@@ -2,7 +2,7 @@
 
 <h1 align="center">AFTERFORM</h1>
 
-<p align="center">A fashion storefront that builds outfits around an occasion or a garment you already own.</p>
+<p align="center">A fashion storefront and an embeddable catalog assistant for online stores.</p>
 
 <p align="center"><a href="https://afterform-style.reedyraven2.chatgpt.site/">Storefront preview</a> · <a href="#run-locally">Run locally</a> · <a href="docs/hosted-stylist.md">Hosting and integrations</a></p>
 
@@ -10,7 +10,14 @@
 
 Afterform is Team Passive Money’s prototype for the **KartAI × CodeXcelerate** hackathon. It brings outfit discovery and shopping into the same flow. Shoppers can build a look from **144 styles and 2,307 colorways**, swap a single piece, choose sizes, and add the outfit to a demo bag.
 
-## Try it
+## Two parts of Afterform
+
+| Part | What it does | Try it |
+| --- | --- | --- |
+| Clothing storefront | Builds outfits around an occasion or a piece a shopper already owns. | [Hosted preview](https://afterform-style.reedyraven2.chatgpt.site/) |
+| Merchant portal | Lets stores upload a catalog and add a branded assistant for product discovery, compatibility, and replacements. | [Merchant overview](http://localhost:4176/merchant.html) · [Use Cases](http://localhost:4176/merchant-use-cases.html) · [Merchant write-up](docs/merchant-portal.md) |
+
+## Try the clothing storefront
 
 1. **Build an outfit.** Open the Styling Room, choose a wardrobe, and enter “Four looks for a product pitch under ₹6,000.” Select size M and compare the looks.
 2. **Revise one piece.** Regenerate or replace the shirt manually. With hosted AI configured, sign in and open **Don’t like your look?** to request a change in chat.
@@ -86,6 +93,10 @@ Open [http://localhost:4176](http://localhost:4176). Run `npm test` to check cat
 | WhatsApp stylist | Hosted AI, WhatsApp Business credentials, and a public HTTPS webhook |
 
 The storefront preview linked above is the static demo. Run the Node app for server features. See the [hosting guide](docs/hosted-stylist.md) and the [.env example](.env.example) for configuration. Inventory and pricing are illustrative. Checkout is simulated.
+
+## Merchant portal
+
+Run the Node server, then open [the merchant portal](http://localhost:4176/merchant.html). Sign in, create a store, import the sample CSV or your own catalog, and preview the widget before copying the install script. For a public storefront, run the Node server at a public HTTPS origin and use the snippet from that deployment. See the [replacement widget setup and API](docs/replacement-widget-api.md).
 
 ## Project links
 

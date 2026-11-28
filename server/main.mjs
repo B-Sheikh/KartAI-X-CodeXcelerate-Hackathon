@@ -7,12 +7,14 @@ import {resolve, extname, sep} from 'node:path';
 import {stylist, reviseLook, clean, hostedStylistConfigured} from './stylist.mjs';
 import {whatsapp} from './whatsapp.mjs';
 import {photoTransfer} from './photo-transfer.mjs';
+import {merchantBackend} from './merchants.mjs';
 
 const env = process.env;
 const port = Number(env.PORT || 4176);
 const origin = new URL(env.PUBLIC_URL || env.RENDER_EXTERNAL_URL || 'http://localhost:'+port).origin;
 if (env.NODE_ENV === 'production' && !origin.startsWith('https:')) throw new Error('Set PUBLIC_URL to your HTTPS origin.');
-const {get,run}=await openDatabase(env);
+const db=await openDatabase(env);
+const {get,run}=db;
 const secret = () => randomBytes(24).toString('hex');
 const hash = value => createHash('sha256').update(value).digest('hex');
 const derive = promisify(scrypt);
@@ -65,6 +67,7 @@ async function chat(user,message) {
 }
 const wa=whatsapp({origin,get,run,hash,secret,chat,raw,error});
 const transfer=photoTransfer({origin,raw,json,error,limit});
+const merchants=merchantBackend({origin,raw,json,limit,db,env});
 
 async function authenticate(req,res,path,data,sessionHash) {
   limit('auth:'+req.socket.remoteAddress,20);
@@ -90,7 +93,7 @@ async function authenticate(req,res,path,data,sessionHash) {
   json(res,200,{user:view(account)},{'Set-Cookie':cookie(token,age)});
 }
 const root=resolve('dist');
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.woff2':'font/woff2','.txt':'text/plain'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.woff2':'font/woff2','.txt':'text/plain','.csv':'text/csv; charset=utf-8'};
 const server=createServer(async(req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','no-referrer');
@@ -100,6 +103,7 @@ const server=createServer(async(req,res)=>{
     const path=url.pathname;
     if(path==='/webhooks/whatsapp'||path==='/webhooks/twilio/whatsapp') return await wa.webhook(req,res,url);
     if(path.startsWith('/api/photo-transfer/')) return await transfer(req,res,path);
+    if(path.startsWith('/api/widget/')) return await merchants.widget(req,res,path);
     if(!path.startsWith('/api/')) {
       if(!['GET','HEAD'].includes(req.method)) throw error(405,'Method unavailable.');
       const target=resolve(root,'.'+decodeURIComponent(path==='/'?'/index.html':path));
@@ -114,6 +118,7 @@ const server=createServer(async(req,res)=>{
     const session=(req.headers.cookie||'').match(/(?:^|;\s*)afterform_session=([a-f0-9]{48})(?:;|$)/)?.[1];
     const sessionHash=session?hash(session):'';
     const user=session?await get('SELECT users.* FROM sessions JOIN users ON users.id=sessions.user_id WHERE token=? AND sessions.expires>?',sessionHash,Date.now()):null;
+    if(path==='/api/merchants'||path.startsWith('/api/merchants/')) return await merchants.admin(req,res,path,user);
     if(req.method==='GET'&&path==='/api/session') return json(res,200,{user:user?view(user):null});
     if(req.method!=='POST') throw error(405,'Method unavailable.');
     if(req.headers.origin!==origin||!req.headers['content-type']?.startsWith('application/json')) throw error(403,'Use the Afterform website.');
@@ -163,7 +168,7 @@ const server=createServer(async(req,res)=>{
     }
   } catch(reason) {
     if(!reason.status) console.error(reason.message);
-    if(!res.headersSent) json(res,reason.status||503,{error:reason.status?reason.message:'The service is temporarily unavailable. Please try again.'});
+    if(!res.headersSent) json(res,reason.status||503,{error:reason.status?reason.message:'The service is temporarily unavailable. Please try again.',details:reason.details});
   }
 });
 server.listen(port,env.HOST||'127.0.0.1',()=>console.log('Afterform listening on port '+port));

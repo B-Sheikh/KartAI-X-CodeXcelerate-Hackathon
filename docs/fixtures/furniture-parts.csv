@@ -1,0 +1,5 @@
+sku,product_name,part_type,compatible_models,product_url,aliases,length_mm,width_mm,height_mm
+L40,"Oak chair leg, short",rear leg,CH-100,https://furniture.example/parts/leg-short,back leg,400,,
+L45,"Oak chair leg, long",rear leg,CH-100,https://furniture.example/parts/leg-long,back leg,450,,
+L42,Walnut rear leg,rear leg,CH-200,https://furniture.example/parts/leg-walnut,back leg,420,,
+SL90,Seat slat,seat slat,CH-100|CH-200,https://furniture.example/parts/seat-slat,wooden plank|seat plank,390,90,

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Manage your catalog, preview the assistant, and copy your install code.">
+<title>Merchant Workspace · Afterform</title><link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/merchant/portal.css">
+<script defer src="/merchant/widget.js"></script><script type="module" src="/merchant/portal.js"></script></head>
+<body>
+<header class="mast"><a href="/merchant.html" class="brand">AFTERFORM<span>.</span> <small>For merchants</small></a><nav aria-label="Main"><a href="/merchant.html">Overview</a><a href="/merchant-guide.html">Setup guide</a><a href="/merchant-workspace.html" aria-current="page">Workspace</a><a href="/merchant-use-cases.html">Use cases</a></nav></header><main id="main">
+<section id="setup" class="setup">
+  <div class="section-heading"><div><h2>Install your finder.</h2></div><p>Connect a catalog, choose how the widget looks, and get the code for your storefront.</p></div>
+  <p id="session-status" class="notice" role="status"></p>
+  <form id="account" class="panel auth">
+    <div><h3>Sign in or create an account</h3><p>Your store settings and catalog are saved to your account.</p></div>
+    <label>Username<input name="username" autocomplete="username" required minlength="3" maxlength="32" placeholder="your-store"></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128" placeholder="At least 12 characters"></label>
+    <div class="actions"><button class="solid" value="login">Sign in</button><button class="secondary" value="register">Create account</button></div>
+  </form>
+  <div id="workspace" hidden>
+    <div class="store-bar"><label>Store<select id="store-picker"><option value="">Create a store…</option></select></label><button id="sign-out" class="secondary" type="button">Sign out</button></div>
+    <div class="work-grid">
+      <div class="steps">
+        <form id="settings" class="panel">
+          <p class="step-label">Store details</p><h3>Where will the finder live?</h3>
+          <div class="fields"><label>Store name<input name="name" required maxlength="100" placeholder="Your store"></label><label>Website origin<input name="websiteOrigin" type="url" required placeholder="https://yourstore.example"></label></div>
+          <p class="hint">Use the website address up to the domain and port. For local testing, use an HTTP localhost address.</p>
+          <div id="appearance" hidden><h4>Launcher appearance</h4>
+            <div class="fields"><label>Button label<input name="label" required maxlength="60" value="Find the right item"></label><label>Brand color<input name="color" type="color" value="#8a682c"></label>
+            <label>Icon<select name="icon"><option value="scan">Scan</option><option value="search">Search</option><option value="spark">Spark</option></select></label>
+            <label>Corner<select name="placement"><option value="bottom-right">Bottom right</option><option value="bottom-left">Bottom left</option></select></label></div>
+            <label class="check"><input name="enabled" type="checkbox" checked> Enable widget</label>
+          </div>
+          <button class="solid" id="save-settings">Create store</button><p id="settings-status" class="notice" role="status"></p>
+        </form>
+        <form id="catalog" class="panel" hidden>
+          <p class="step-label">Catalog</p><h3>Import your catalog.</h3>
+          <p>Download the sample CSV to see both catalog formats. Use catalog attributes for recommendations and model codes or standards for compatibility.</p>
+          <a href="/merchant/catalog-template.csv" download>Download sample CSV</a><p class="hint">Sample links point to this project’s local server on port 4176.</p>
+          <label class="file-field">Catalog CSV<input name="csv" type="file" accept=".csv,text/csv" required></label>
+          <button class="solid">Import catalog</button><p id="catalog-status" class="notice" role="status"></p><ul id="catalog-errors" class="errors"></ul>
+          <div class="table-wrap" id="catalog-table" hidden><table><thead><tr><th>SKU</th><th>Product</th><th>Matching details</th></tr></thead><tbody></tbody></table></div>
+        </form>
+        <section id="install" class="panel" hidden>
+          <p class="step-label">Installation</p><h3>Add the widget to your site.</h3>
+          <p id="install-help">Paste this snippet into your website’s custom-code area or just before the closing body tag.</p>
+          <label>Install snippet<textarea id="snippet" readonly rows="3" spellcheck="false"></textarea></label>
+          <div class="actions"><button type="button" class="solid" id="copy-code">Copy install code</button><button type="button" class="secondary" id="check-install">Check installation</button></div>
+          <p id="install-status" class="notice" role="status"></p>
+        </section>
+      </div>
+      <aside class="preview panel" aria-labelledby="preview-title">
+        <div><p class="step-label">Preview</p><h3 id="preview-title">Your storefront launcher</h3></div>
+        <div class="preview-screen"><div class="preview-chrome" aria-hidden="true"><i></i><i></i><i></i></div><div class="preview-page" aria-hidden="true"><b id="preview-name">Your store</b><span class="preview-example">Catalog assistant</span><div></div><div></div></div>
+        <button type="button" id="widget-preview" aria-label="Preview the saved widget"><span id="preview-icon" aria-hidden="true"></span><span id="preview-label">Find a replacement part</span></button></div>
+        <p class="hint" id="preview-help">Save the store to test the widget with your catalog.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+</main><footer><a href="/merchant.html" class="brand">AFTERFORM<span>.</span></a><a href="/">Visit the clothing demo</a></footer>
+</body>
+</html>

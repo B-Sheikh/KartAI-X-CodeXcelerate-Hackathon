@@ -7,9 +7,10 @@
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env server/main.mjs",
-    "test": "node scripts/check-catalog.mjs"
+    "test": "node scripts/check-catalog.mjs && node --test scripts/check-merchants.mjs"
   },
   "dependencies": {
+    "csv-parse": "7.0.3",
     "pg": "8.23.1",
     "qrcode": "1.5.4",
     "twilio": "6.3.1"
