@@ -134,10 +134,21 @@
         <p class="form-message" id="style-feedback" aria-live="polite"></p>
       </form>
       <div id="style-results" class="results">
-        <div class="results-placeholder">
+        <div id="look-output"><div class="results-placeholder">
           <div class="sample-flatlay"><img src="/assets/p03.webp" alt="" loading="lazy"><img src="/assets/p10.webp" alt="" loading="lazy"><img src="/assets/p02.webp" alt="" loading="lazy"></div>
           <p>Your looks will appear here.</p>
-        </div>
+        </div></div>
+        <details id="look-chat" hidden>
+          <summary>Don’t like your look?</summary>
+          <form id="look-chat-form" method="post">
+            <label for="look-chat-message">What would you change?</label>
+            <textarea id="look-chat-message" maxlength="500" rows="2" required placeholder="Try softer colors or ask for a different shirt"></textarea>
+            <button class="btn btn-wine" type="submit">Ask the AI stylist</button>
+          </form>
+          <ol id="look-chat-history" aria-label="Look revision chat"></ol>
+          <p id="look-chat-status" role="status"></p>
+          <a class="text-link" id="look-chat-signin" href="#personal-stylist" hidden>Go to sign in</a>
+        </details>
       </div>
     </div>
   </div>

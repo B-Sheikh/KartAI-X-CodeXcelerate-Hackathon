@@ -75,3 +75,11 @@
 .phone-photo label{cursor:pointer}
 .phone-photo form:has(#phone-camera:focus-visible) label[for=phone-camera],.phone-photo form:has(#phone-file:focus-visible) label[for=phone-file]{outline:2px solid var(--wine);outline-offset:3px}
 .phone-photo img{max-height:40vh;object-fit:contain}
+#look-chat{margin-top:1.15rem;padding-top:1rem;border-top:1px solid var(--line)}
+#look-chat summary{cursor:pointer;font-weight:700;color:var(--wine)}
+#look-chat form{display:grid;gap:.5rem;margin-top:.8rem}
+#look-chat form button{justify-self:start}
+#look-chat-history{list-style:none;padding:0;margin:.7rem 0 0;max-height:11rem;overflow:auto;overflow-wrap:anywhere}
+#look-chat-history li{padding:.5rem 0;border-top:1px solid var(--line)}
+#look-chat-history p{font-size:.92rem}
+#look-chat-status{font-size:.9rem;color:var(--muted)}

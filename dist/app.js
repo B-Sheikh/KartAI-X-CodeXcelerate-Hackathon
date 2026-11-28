@@ -18,6 +18,9 @@ for(const node of $$('[data-icon]')) node.innerHTML=icon(node.dataset.icon);
 const state={view:'all',limit:20,mode:'occasion',photo:null,photoUrl:'',uploadVersion:0,looks:[],selected:0,context:null,cart:readCart()};
 const [category,search,color,size,price,sort]=['category-filter','search','color-filter','size-filter','price-filter','sort'].map(id=>$('#'+id));
 const results=$('#style-results');
+const lookOutput=$('#look-output');
+const lookChat=$('#look-chat');
+const lookChatTurns=new WeakMap();
 const [cartDialog,productDialog,swapDialog]=['cart-dialog','product-dialog','swap-dialog'].map(id=>$('#'+id));
 const [prompt,form,feedback,photoPreview,garmentFile,cameraFile]=['style-prompt','stylist','style-feedback','photo-preview','garment-file','camera-file'].map(id=>$('#'+id));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -223,8 +226,11 @@ async function loadPhoto(file,name=file?.name){
   }
 }
 function renderResults(animatedSlot=-1){
+  lookChat.hidden=false;
+  $('summary',lookChat).textContent=state.looks[state.selected]?.items.length?'Don’t like your look?':'Ask the AI stylist for help';
+  drawLookChat();
   if(!state.looks.length){
-    results.innerHTML='<div class="results-placeholder"><h3>No looks within these limits.</h3><p>Try a higher budget or a wider size selection.</p></div>';
+    lookOutput.innerHTML='<div class="results-placeholder"><h3>No looks within these limits.</h3><p>Ask the stylist to help refine your request.</p></div>';
     return;
   }
   const current=state.looks[state.selected];
@@ -238,7 +244,7 @@ function renderResults(animatedSlot=-1){
     '<button class="icon-btn" data-action="regenerate" data-index="'+i+'" aria-label="Regenerate '+item.name+'" title="Regenerate piece">'+icon('swap')+
     '</button><button class="text-link" data-action="swap" data-index="'+i+'" aria-label="Choose another piece for '+item.name+'">Replace</button>'+
     '<button class="icon-btn" data-action="remove-piece" data-index="'+i+'" aria-label="Remove '+item.name+'" title="Remove piece">'+icon('close')+'</button></div></article>').join('');
-  results.innerHTML='<div class="result-content"><div class="result-top"><div><h3>'+current.recipe.name+'</h3><p>'+
+  lookOutput.innerHTML='<div class="result-content"><div class="result-top"><div><h3>'+current.recipe.name+'</h3><p>'+
     (items.length?current.recipe.note:'This look is empty. Start over to build another.')+'</p></div><strong>'+rupees(totalOf(items))+
     '</strong></div><div class="look-tabs" aria-label="Outfit options">'+tabs+'</div><div class="outfit-pieces">'+slots+
     '</div><div class="result-bottom"><button class="btn btn-wine" data-action="add-look"'+(items.length?'':' disabled')+'>'+icon('bag')+
@@ -269,6 +275,10 @@ function reflectPromptSettings(text){
     budgetField.value=value;
   }
 }
+function editableLook({items,recipe},context){
+  return {items,recipe,history:{},context,
+    sizes:Object.fromEntries(items.map(item=>[item.id,item.sizes.includes(context.size)?context.size:item.sizes.includes(context.shoeSize)?context.shoeSize:item.sizes.length===1?item.sizes[0]:'']))};
+}
 function runStylist(){
   feedback.textContent='';
   const text=prompt.value.trim();
@@ -283,10 +293,12 @@ function runStylist(){
     target:photo?$('#match-category').value:'all',own:photo?$('#own-category').value:''
   };
   state.context=context;
-  state.looks=buildLooks(context).map(({items,recipe})=>({items,recipe,history:{},
-    sizes:Object.fromEntries(items.map(item=>[item.id,item.sizes.includes(context.size)?context.size:item.sizes.includes(context.shoeSize)?context.shoeSize:item.sizes.length===1?item.sizes[0]:'']))
-  }));
+  state.looks=buildLooks(context).map(look=>editableLook(look,context));
   state.selected=0;
+  lookChat.open=false;
+  $('#look-chat-status').textContent='';
+  $('#look-chat-signin').hidden=true;
+  $('#look-chat-message').value='';
   renderResults();
   if(state.looks.length){
     feedback.textContent=state.looks.length+(state.looks.length===1?' look ready.':' looks ready.');
@@ -294,21 +306,119 @@ function runStylist(){
     if(matchMedia('(max-width: 760px)').matches)results.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
   }else feedback.textContent='No looks matched your selections.';
 }
-function replacePiece(slot,p){
+function replacePiece(slot,p,focus=true){
   const current=state.looks[state.selected];
   const old=current.items[slot];
   current.history[slot]=[...(current.history[slot]||[]),old.styleId];
   current.items[slot]=p;
   current.sizes[p.id]=p.sizes.includes(current.sizes[old.id])?current.sizes[old.id]:
-    p.sizes.includes(state.context.size)?state.context.size:p.sizes.includes(state.context.shoeSize)?state.context.shoeSize:p.sizes.length===1?p.sizes[0]:'';
+    p.sizes.includes(current.context.size)?current.context.size:p.sizes.includes(current.context.shoeSize)?current.context.shoeSize:p.sizes.length===1?p.sizes[0]:'';
   renderResults(slot);
-  $('.swapped [data-action="regenerate"]')?.focus({preventScroll:true});
+  if(focus) $('.swapped [data-action="regenerate"]')?.focus({preventScroll:true});
   toast(p.name+' is in the look');
 }
+function drawLookChat(){
+  const list=$('#look-chat-history');
+  const key=state.looks[state.selected]||state.context;
+  const turns=lookChatTurns.get(key)||[];
+  list.replaceChildren(...turns.map(turn=>{
+    const entry=document.createElement('li');
+    const request=document.createElement('strong');
+    const reply=document.createElement('p');
+    request.textContent=turn.message;
+    reply.textContent=turn.reply;
+    entry.append(request,reply);
+    return entry;
+  }));
+  list.scrollTop=list.scrollHeight;
+}
+
+function revisionOptions(current,slot,context){
+  const item=current.items[slot];
+  const size=current.sizes[item.id];
+  const constraints={...context};
+  if(size&&item.category==='Shoes') constraints.shoeSize=size;
+  else if(size&&item.category!=='Accessories') constraints.size=size;
+  const used=new Set(current.items.filter((_,index)=>index!==slot).map(piece=>piece.styleId));
+  const choices=getReplacements(current,slot,constraints,[],true).filter(piece=>!used.has(piece.styleId));
+  const distinct=(key)=>[...new Map([...choices].reverse().map(piece=>[piece[key],piece])).values()].reverse();
+  return [...new Set([...distinct('color'),...distinct('styleId'),...choices])].slice(0,40);
+}
+const revisionItem=({id,name,type,color,price})=>[id,name,type,color,price];
+$('#look-chat-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const field=$('#look-chat-message');
+  const status=$('#look-chat-status');
+  const signIn=$('#look-chat-signin');
+  const message=field.value.trim();
+  if(!message||!state.context) return;
+  const current=state.looks[state.selected];
+  const originalContext=state.context;
+  const context=current?.context||originalContext;
+  const key=current||context;
+  const turns=lookChatTurns.get(key)||[];
+  const items=[...(current?.items||[])];
+  const options=items.map((_,slot)=>revisionOptions(current,slot,context));
+  const button=$('button',event.currentTarget);
+  button.disabled=field.disabled=true;
+  signIn.hidden=true;
+  status.textContent='Your stylist is reviewing the look…';
+  try {
+    const response=await fetch('/api/revise-look',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      message,brief:context.prompt,budget:context.budget,history:turns.slice(-4),
+      slots:items.map((item,slot)=>({item:revisionItem(item),options:options[slot].map(revisionItem)}))
+    })});
+    if(response.status===401) {
+      signIn.hidden=false;
+      throw new Error('Sign in to ask the AI stylist.');
+    }
+    if(!response.headers.get('content-type')?.includes('application/json')) throw new Error('Open Afterform through its web server to use AI chat.');
+    const {edit,error}=await response.json();
+    if(!response.ok) throw new Error(error);
+    if(state.context!==originalContext||current!==state.looks[state.selected]||
+      (current&&(items.length!==current.items.length||items.some((item,slot)=>item!==current.items[slot])))) {
+      throw new Error('The selected look changed. Ask again to edit the current look.');
+    }
+    let reply=edit.reply;
+    let updatedKey=key;
+    if(edit.action==='replace') {
+      const candidate=Number.isInteger(edit.slot)&&options[edit.slot]?.find(item=>item.id===edit.id);
+      const piece=candidate&&revisionOptions(current,edit.slot,context).find(item=>item.id===candidate.id);
+      if(piece) {
+        replacePiece(edit.slot,piece,false);
+        reply='Updated to '+piece.name+' in '+piece.color.toLowerCase()+'.';
+      } else reply='I couldn’t find that replacement within the look’s current limits.';
+    } else if(edit.action==='rebuild') {
+      const updated={...context,prompt:[context.prompt,edit.brief].filter(Boolean).join(' '),
+        mood:['casual','formal','party','solemn'].includes(edit.mood)?edit.mood:context.mood,
+        budget:getRequestedBudget(message)||context.budget};
+      const alternatives=buildLooks({...updated,count:Math.max(3,updated.count)});
+      const previous=items.map(item=>item.id).sort().join(',');
+      const replacement=alternatives.find(look=>look.items.map(item=>item.id).sort().join(',')!==previous);
+      if(replacement) {
+        const next=editableLook(replacement,updated);
+        state.looks[state.selected]=next;
+        updatedKey=next;
+        reply='Here’s a revised look for '+rupees(totalOf(next.items))+'.';
+      } else reply='I couldn’t find a different look within those limits. Try a change to the style or budget.';
+    }
+    lookChatTurns.set(updatedKey,[...turns,{message,reply:reply||'What part would you like me to change?'}].slice(-8));
+    field.value='';
+    status.textContent='';
+    if(updatedKey!==key) renderResults();
+    else drawLookChat();
+  } catch(error) {
+    status.textContent=error.message;
+  } finally {
+    button.disabled=field.disabled=false;
+    if(lookChat.open&&!signIn.hidden) signIn.focus();
+    else if(lookChat.open) field.focus();
+  }
+});
 function openSwap(slot){
   const current=state.looks[state.selected];
   state.swapSlot=slot;
-  const alternatives=getReplacements(current,slot,state.context,[],true);
+  const alternatives=getReplacements(current,slot,current.context,[],true);
   const validColors=[...new Set(alternatives.map(item=>item.color))].sort();
   const unique=items=>[...new Map(items.map(item=>[item.styleId,item])).values()];
   const list=shade=>unique(alternatives.filter(item=>!shade||item.color===shade).reverse()).reverse();
@@ -407,7 +517,7 @@ document.addEventListener('click',event=>{
       $('#shop').scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});break;
     case 'look':state.selected=slot;renderResults();$$('[data-action="look"]')[slot]?.focus({preventScroll:true});break;
     case 'regenerate':{
-      const [replacement]=getReplacements(current,slot,state.context,current.history[slot]);
+      const [replacement]=getReplacements(current,slot,current.context,current.history[slot]);
       if(replacement)replacePiece(slot,replacement);
       else toast('No other piece fits these selections');
       break;
@@ -418,7 +528,7 @@ document.addEventListener('click',event=>{
       current.removed={slot,item:current.items[slot]};
       current.items.splice(slot,1);current.history={};renderResults();$('[data-action="undo-piece"]')?.focus({preventScroll:true});break;
     case 'undo-piece':
-      if(state.context.budget&&totalOf(current.items)+current.removed.item.price>state.context.budget){
+      if(current.context.budget&&totalOf(current.items)+current.removed.item.price>current.context.budget){
         toast('Undo would put the look over budget');break;
       }
       current.items.splice(current.removed.slot,0,current.removed.item);

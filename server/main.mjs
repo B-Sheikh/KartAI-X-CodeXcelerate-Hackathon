@@ -4,7 +4,7 @@ import {promisify} from 'node:util';
 import {openDatabase} from './database.mjs';
 import {createReadStream, statSync} from 'node:fs';
 import {resolve, extname, sep} from 'node:path';
-import {stylist, clean} from './stylist.mjs';
+import {stylist, reviseLook, clean} from './stylist.mjs';
 import {whatsapp} from './whatsapp.mjs';
 import {photoTransfer} from './photo-transfer.mjs';
 
@@ -117,7 +117,7 @@ const server=createServer(async(req,res)=>{
     if(req.method==='GET'&&path==='/api/session') return json(res,200,{user:user?view(user):null});
     if(req.method!=='POST') throw error(405,'Method unavailable.');
     if(req.headers.origin!==origin||!req.headers['content-type']?.startsWith('application/json')) throw error(403,'Use the Afterform website.');
-    const payload=await raw(req);
+    const payload=await raw(req,path==='/api/revise-look'?32768:16384);
     let data;
     try { data=JSON.parse(payload); } catch { throw error(400,'Invalid request.'); }
     if(!data||Array.isArray(data)||typeof data!=='object') throw error(400,'Invalid request.');
@@ -142,6 +142,17 @@ const server=createServer(async(req,res)=>{
       case '/api/link':
         limit('link:'+user.id,5);
         return json(res,200,{url:await wa.link(user)});
+      case '/api/revise-look': {
+        if(!env.HF_TOKEN) throw error(503,'The hosted stylist is unavailable.');
+        const message=clean(data.message,500);
+        if(!message) throw error(400,'Describe what you want to change.');
+        limit('chat:'+user.id,6);
+        limit('chat-global',30);
+        const edit=await reviseLook({message,brief:clean(data.brief,750),budget:Number(data.budget)||0,
+          slots:Array.isArray(data.slots)?data.slots.slice(0,6):[],
+          history:Array.isArray(data.history)?data.history.slice(-4):[],profile:JSON.parse(user.profile)});
+        return json(res,200,{edit});
+      }
       case '/api/chat': {
         if(!env.HF_TOKEN) throw error(503,'The hosted stylist is unavailable. You can still build looks on this page.');
         const message=clean(data.message,1200);

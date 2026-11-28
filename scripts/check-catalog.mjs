@@ -59,3 +59,7 @@ assert.ok(dress.length && dress.every(look=>look.items.every(item=>!['Tops','Bot
 const avoid=buildLooks({...base,wardrobe:'menswear',mood:'formal',prompt:'Pitch meeting, no black'});
 assert.ok(avoid.length && avoid.every(look=>look.items.every(item=>item.color!=='Black')));
 console.log(products.length+' styles, '+variants.length+' colorways, and complete wardrobe checks.');
+const collegeFest='Kal college fest hai. Black jeans ke saath kya pehnu? Budget ₹2,000';
+const collegeLooks=buildLooks({...base,wardrobe:'mixed',mood:readIntent(collegeFest),prompt:collegeFest,size:'S',shoeSize:'UK 10',count:3,budget:2000});
+assert.equal(collegeLooks.length,3);
+assert.ok(collegeLooks.every(look=>look.total<=2000&&look.items.every(item=>item.category!=='Bottoms')&&look.recipe.note.includes('your black jeans')));

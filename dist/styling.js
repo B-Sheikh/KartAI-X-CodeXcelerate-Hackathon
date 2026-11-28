@@ -45,6 +45,7 @@ export function readIntent(prompt) {
   if (/\b(pitch|interview|boardroom|business casual|client meeting|work presentation|office)\b/.test(text)) return 'formal';
   if (/\b(bachelorette|cocktail|wedding|birthday|party|reception)\b/.test(text)) return 'party';
   if (/\b(graduation|convocation|commencement)\b/.test(text)) return 'formal';
+  if (/\b(?:college|campus|school)\s+fest\b/.test(text)) return 'casual';
   const known = tokenize(prompt).filter(word => vocabulary.has(word));
   if (!known.length) return 'casual';
   return Object.keys(examples).map(mood => {
@@ -89,7 +90,26 @@ function setup(input) {
   const noSkirts=/\b(?:no|avoid|without)\s+(?:a\s+)?skirts?\b/.test(lower) || /\b(?:pants|trousers)\s+only\b/.test(lower);
   const noDresses=/\b(?:no|avoid|without)\s+(?:a\s+)?dresses?\b/.test(lower) || /\b(?:pants|trousers)\s+only\b/.test(lower);
   const wantsDress=!noDresses&&/\b(?:a|midi|mini|evening|party|cocktail)\s+dress\b/.test(lower);
-  return {...input,intent,requested,forbidden,noSkirts,noDresses,wantsDress};
+  const owned=input.own ? null : ownedPiece(lower);
+  if(owned?.color) requested.delete(owned.color);
+  return {...input,intent,requested,forbidden,noSkirts,noDresses,wantsDress,
+    own:input.own || owned?.category, anchor:input.anchor || owned?.color, ownedLabel:owned?.label};
+}
+
+export function ownedPiece(text) {
+  text=text.toLowerCase();
+  const garments='jeans|trousers|pants|chinos|shorts|skirt|t-shirt|shirt|tee|blouse|dress|blazer|jacket|coat|sneakers|trainers|loafers|boots|bag|scarf';
+  const shades=Object.keys(colors).map(color=>color.toLowerCase()).join('|');
+  const piece='(?:('+shades+')\\s+)?('+garments+')';
+  const match=text.match(new RegExp('\\b(?:my|i already (?:own|have)|i own)\\s+'+piece+'\\b')) ||
+    text.match(new RegExp('\\b'+piece+'\\s+(?:ke saath|ke sath|already hain?)\\b'));
+  if(!match) return null;
+  const [,shade,garment]=match;
+  const category=/^(jeans|trousers|pants|chinos|shorts|skirt)$/.test(garment)?'Bottoms':
+    /^(t-shirt|shirt|tee|blouse)$/.test(garment)?'Tops':
+    garment==='dress'?'Dresses':/^(blazer|jacket|coat)$/.test(garment)?'Outerwear':
+    /^(sneakers|trainers|loafers|boots)$/.test(garment)?'Shoes':'Accessories';
+  return {category,color:Object.keys(colors).find(color=>color.toLowerCase()===shade),label:[shade,garment].filter(Boolean).join(' ')};
 }
 
 function rankPiece(piece,slot,context) {
@@ -146,7 +166,10 @@ function compatibility(items,context) {
 function photoRecipes(context) {
   const recipes=context.intent.map(recipe=>({...recipe,slots:recipe.slots.filter(slot=>slot.category!==context.own && (context.own!=='Dresses' || !['Tops','Bottoms'].includes(slot.category)))}))
     .filter(recipe=>recipe.slots.length && (context.own==='Dresses'||!recipe.slots.some(slot=>slot.category==='Dresses')));
-  if (context.target==='all') return recipes;
+  if (context.target==='all') {
+    if (!context.ownedLabel) return recipes;
+    return recipes.map(recipe=>({...recipe,note:'Pair these pieces with your '+context.ownedLabel+'. The total covers the suggested pieces.'}));
+  }
   const seen=new Set();
   return recipes.flatMap(recipe=>recipe.slots.filter(slot=>{
     const key=slot.role+':'+slot.styles.join(',');
@@ -179,7 +202,7 @@ function rankedLooks(recipe,context,order) {
 
 export function buildLooks(input) {
   const context=setup(input);
-  const recipes=context.anchor?photoRecipes(context):context.intent;
+  const recipes=context.own?photoRecipes(context):context.intent;
   const ranked=recipes.flatMap((recipe,index)=>rankedLooks(recipe,context,index));
   const usedStyles=new Map();
   const usedRec=new Map();
