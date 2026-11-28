@@ -1,7 +1,7 @@
 import {buildLooks, readIntent, ownedPiece} from '../dist/styling.js';
 export const clean = (value, max) => typeof value === 'string' ? value.trim().slice(0,max) : '';
 const providerError=(message,detail)=>Object.assign(new Error(message),{status:503,providerDetail:detail});
-export const hostedStylistConfigured=()=>Boolean(process.env.HF_TOKEN||process.env.VERTEX_GEMINI_API_KEY);
+export const hostedStylistConfigured=()=>Boolean(process.env.HF_TOKEN||process.env.VERTEX_GEMINI_API_KEY||process.env.OPENROUTER_API_KEY);
 
 async function modelRequest(provider,url,headers,body,read) {
   const signal=AbortSignal.timeout(12000);
@@ -26,19 +26,22 @@ function blockedResponse() {
   return Object.assign(new Error('The stylist couldn’t answer that request. Try a different styling question.'),{status:422});
 }
 
+function readChatCompletion(data) {
+  const choice=data.choices?.[0];
+  if(choice?.finish_reason==='content_filter'||choice?.message?.refusal) throw blockedResponse();
+  return choice?.message?.content;
+}
+
 async function complete(instruction,input,validate) {
   const env=process.env;
   const request=JSON.stringify(input);
+  const messages=[{role:'system',content:instruction},{role:'user',content:request}];
   const providers=[];
   if(env.HF_TOKEN) providers.push(['Hugging Face',()=>modelRequest('Hugging Face','https://router.huggingface.co/v1/chat/completions',
     {Authorization:'Bearer '+env.HF_TOKEN},{
       model:env.HF_MODEL||'Qwen/Qwen3-235B-A22B-Instruct-2507',max_tokens:600,temperature:.35,
-      messages:[{role:'system',content:instruction},{role:'user',content:request}]
-    },data=>{
-      const choice=data.choices?.[0];
-      if(choice?.finish_reason==='content_filter'||choice?.message?.refusal) throw blockedResponse();
-      return choice?.message?.content;
-    })]);
+      messages
+    },readChatCompletion)]);
   if(env.VERTEX_GEMINI_API_KEY) providers.push(['Google Cloud Gemini',()=>modelRequest('Google Cloud Gemini',
     'https://aiplatform.googleapis.com/v1/publishers/google/models/'+encodeURIComponent(env.VERTEX_GEMINI_MODEL||'gemini-2.5-flash-lite')+':generateContent',
     {'x-goog-api-key':env.VERTEX_GEMINI_API_KEY},{
@@ -50,6 +53,10 @@ async function complete(instruction,input,validate) {
       if(data.promptFeedback?.blockReason||['SAFETY','RECITATION','BLOCKLIST','PROHIBITED_CONTENT','SPII','MODEL_ARMOR','IMAGE_SAFETY'].includes(candidate?.finishReason)) throw blockedResponse();
       return candidate?.content?.parts?.filter(part=>!part.thought).map(part=>part.text||'').join('');
     })]);
+  if(env.OPENROUTER_API_KEY) providers.push(['OpenRouter',()=>modelRequest('OpenRouter','https://openrouter.ai/api/v1/chat/completions',
+    {Authorization:'Bearer '+env.OPENROUTER_API_KEY},{
+      model:env.OPENROUTER_MODEL||'qwen/qwen3-235b-a22b-2507',max_tokens:600,temperature:.35,messages
+    },readChatCompletion)]);
   if(!providers.length) throw providerError('The hosted stylist is unavailable.','no credentials configured');
 
   let lastError;
@@ -62,6 +69,7 @@ async function complete(instruction,input,validate) {
       if(!result||Array.isArray(result)||typeof result!=='object'||!validate(result)) {
         throw providerError('The AI stylist returned an incomplete response. Please try again.',provider+' invalid response');
       }
+      if(lastError) console.info('Stylist fallback succeeded: '+provider);
       return result;
     } catch(error) {
       if(!error.providerDetail) throw error;

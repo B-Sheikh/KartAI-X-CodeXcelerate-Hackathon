@@ -1,12 +1,18 @@
 # Hosted Afterform stylist
 
-## Model credential
+## Model credentials and fallback order
 
 Create a [Hugging Face fine-grained access token](https://huggingface.co/settings/tokens) with **Make calls to Inference Providers** enabled. Put the `hf_...` value in the host's secret settings as `HF_TOKEN`. The default model is `Qwen/Qwen3-235B-A22B-Instruct-2507`. Set `HF_MODEL` to change the inference model. Your Hugging Face account needs available inference credits or billing.
 
-## Public hosting
+The server tries **Hugging Face → Google Cloud Gemini → OpenRouter**. Each provider is optional. It skips providers without a key and advances after a timeout, a provider error, or an unusable reply. Website chat, outfit revisions, and WhatsApp all use this order. Render logs provider failures and successful fallbacks without logging keys or prompt contents.
 
-For automatic failover, an eligible Google Cloud project administrator can configure a [Google Cloud Gemini express-mode API key](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/express-mode/overview) under `VERTEX_GEMINI_API_KEY` in Render. Google Cloud Starter Tier requires the account operator to be at least 18. The default backup model is `gemini-2.5-flash-lite`; optionally set `VERTEX_GEMINI_MODEL` to another model supported by that endpoint. Use a Google Cloud key authorized for the express-mode endpoint. The server tries Hugging Face first, then Google Cloud Gemini if the first request times out, fails at the provider, or returns an unusable response. The existing chat endpoints are shared by website chat, outfit revisions, and WhatsApp. Provider errors are logged without keys or prompt contents.
+An eligible Google Cloud administrator can configure a [Google Cloud Gemini express-mode API key](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/express-mode/overview) under `VERTEX_GEMINI_API_KEY` in Render. Google Cloud Starter Tier requires the account operator to be at least 18. The default backup model is `gemini-2.5-flash-lite`. Set `VERTEX_GEMINI_MODEL` only to override it with a model supported by the Google Cloud express-mode endpoint.
+
+OpenRouter requires an eligible adult account operator. The operator can create an [OpenRouter inference key](https://openrouter.ai/settings/keys) with an app-specific credit limit and save it as `OPENROUTER_API_KEY` in Render. The default model is `qwen/qwen3-235b-a22b-2507`, which uses paid inference credits. Set `OPENROUTER_MODEL` only to override it with another supported chat model. [OpenRouter terms](https://openrouter.ai/terms) · [Default model pricing](https://openrouter.ai/qwen/qwen3-235b-a22b-2507)
+
+In Render, open **afterform → Environment → Edit → Add variable**. Add the key and value for each provider you want enabled, then choose **Save, rebuild, and deploy** once the commit with support for that provider is on GitHub. Leave the database and WhatsApp settings in place. After the deploy is live, try an outfit revision while watching **Logs**. A successful retry shows `Stylist fallback succeeded: OpenRouter` or `Stylist fallback succeeded: Google Cloud Gemini`.
+
+## Public hosting
 
 Deploy the entire project to a service that runs a Node.js 24 web process and supports a persistent disk. Install dependencies with `npm ci` and start with `npm start`. Set `HOST=0.0.0.0`, `NODE_ENV=production`, and `PUBLIC_URL` to the exact public HTTPS origin. Use your host's assigned `PORT` and set `DATABASE_PATH` to a file on its persistent disk. Run one application instance with this SQLite database. Back up the disk. The server serves the storefront and API on the same origin.
 
