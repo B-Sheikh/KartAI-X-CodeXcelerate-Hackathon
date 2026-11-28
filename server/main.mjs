@@ -43,7 +43,7 @@ function json(res,status,body,headers={}) {
   res.end(JSON.stringify(body));
 }
 function view(user) {
-  return {username:user.username,profile:JSON.parse(user.profile),history:JSON.parse(user.history),linked:Boolean(user.phone||user.whatsapp_user_id),whatsapp:wa.ready,hosted:hostedStylistConfigured()};
+  return {username:user.username,profile:JSON.parse(user.profile),history:JSON.parse(user.history),linked:Boolean(user.phone),whatsapp:wa.ready,hosted:hostedStylistConfigured()};
 }
 async function chat(user,message) {
   if(active.has(user.id)) throw error(409,'Your stylist is still answering.');
@@ -98,7 +98,7 @@ const server=createServer(async(req,res)=>{
   try {
     const url=new URL(req.url,origin);
     const path=url.pathname;
-    if(path==='/webhooks/whatsapp'||path==='/webhooks/twilio/whatsapp') return await wa.webhook(req,res,url);
+    if(path==='/webhooks/twilio/whatsapp') return await wa.webhook(req,res,url);
     if(path.startsWith('/api/photo-transfer/')) return await transfer(req,res,path);
     if(!path.startsWith('/api/')) {
       if(!['GET','HEAD'].includes(req.method)) throw error(405,'Method unavailable.');
@@ -137,8 +137,8 @@ const server=createServer(async(req,res)=>{
         await run("UPDATE users SET history='[]',items='[]',revision=revision+1 WHERE id=?",user.id);
         return json(res,200,{user:view({...user,history:'[]'})});
       case '/api/unlink':
-        await run('UPDATE users SET phone=NULL,whatsapp_user_id=NULL,code=NULL,revision=revision+1 WHERE id=?',user.id);
-        return json(res,200,{user:view({...user,phone:null,whatsapp_user_id:null})});
+        await run('UPDATE users SET phone=NULL,code=NULL,revision=revision+1 WHERE id=?',user.id);
+        return json(res,200,{user:view({...user,phone:null})});
       case '/api/link':
         limit('link:'+user.id,5);
         return json(res,200,{url:await wa.link(user)});

@@ -34,7 +34,7 @@ flowchart LR
     Data[("SQLite or PostgreSQL")]
     Model["Hugging Face Inference"]
     Phone["Standalone phone upload"]
-    WhatsApp["WhatsApp Business Cloud API"]
+    WhatsApp["Twilio WhatsApp Sandbox"]
 
     Browser --> Catalog
     Catalog --> Bag

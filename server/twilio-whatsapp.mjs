@@ -42,13 +42,12 @@ export function twilioSandbox({origin,raw,error,deliver}) {
     res.end('<Response/>');
     const id='twilio:'+fields.MessageSid;
     try {
-      await deliver({id,from,text:{body:fields.Body}},(phone,_bsuid,reply)=>send(phone,reply),
-        'The stylist couldn’t reply just now. Please try sending your question again.');
+      await deliver({id,phone:from,body:fields.Body},send);
     } catch(reason) {
       // Show delivery errors without logging tokens, phone numbers, or message bodies.
       if(reason.message?.startsWith('Twilio WhatsApp delivery failed')) console.error(reason.message);
       else if(reason.status!==409) console.error('Twilio WhatsApp processing failed.');
     }
   }
-  return {ready,number,path,webhook};
+  return {ready,number,webhook};
 }
