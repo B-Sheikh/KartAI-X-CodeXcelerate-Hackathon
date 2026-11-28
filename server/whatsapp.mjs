@@ -1,10 +1,10 @@
 import {createHmac,timingSafeEqual} from 'node:crypto';
 import {rupees} from '../dist/catalog.js';
-import {clean} from './stylist.mjs';
+import {clean,hostedStylistConfigured} from './stylist.mjs';
 
 export function whatsapp({origin,get,run,hash,secret,chat,raw,error}) {
   const env=process.env;
-  const ready=Boolean(origin.startsWith('https:')&&env.HF_TOKEN&&env.WHATSAPP_TOKEN&&/^\d+$/.test(env.WHATSAPP_PHONE_ID||'')&&
+  const ready=Boolean(origin.startsWith('https:')&&hostedStylistConfigured()&&env.WHATSAPP_TOKEN&&/^\d+$/.test(env.WHATSAPP_PHONE_ID||'')&&
     env.WHATSAPP_APP_SECRET&&env.WHATSAPP_VERIFY_TOKEN&&/^v\d+\.0$/.test(env.WHATSAPP_GRAPH_VERSION||'')&&/^\d{8,15}$/.test(env.WHATSAPP_NUMBER||''));
   const processing=new Set();
 

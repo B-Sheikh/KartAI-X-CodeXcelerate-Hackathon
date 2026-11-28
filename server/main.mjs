@@ -4,7 +4,7 @@ import {promisify} from 'node:util';
 import {openDatabase} from './database.mjs';
 import {createReadStream, statSync} from 'node:fs';
 import {resolve, extname, sep} from 'node:path';
-import {stylist, reviseLook, clean} from './stylist.mjs';
+import {stylist, reviseLook, clean, hostedStylistConfigured} from './stylist.mjs';
 import {whatsapp} from './whatsapp.mjs';
 import {photoTransfer} from './photo-transfer.mjs';
 
@@ -43,7 +43,7 @@ function json(res,status,body,headers={}) {
   res.end(JSON.stringify(body));
 }
 function view(user) {
-  return {username:user.username,profile:JSON.parse(user.profile),history:JSON.parse(user.history),linked:Boolean(user.phone),whatsapp:wa.ready,hosted:Boolean(env.HF_TOKEN)};
+  return {username:user.username,profile:JSON.parse(user.profile),history:JSON.parse(user.history),linked:Boolean(user.phone),whatsapp:wa.ready,hosted:hostedStylistConfigured()};
 }
 async function chat(user,message) {
   if(active.has(user.id)) throw error(409,'Your stylist is still answering.');
@@ -143,7 +143,7 @@ const server=createServer(async(req,res)=>{
         limit('link:'+user.id,5);
         return json(res,200,{url:await wa.link(user)});
       case '/api/revise-look': {
-        if(!env.HF_TOKEN) throw error(503,'The hosted stylist is unavailable.');
+        if(!hostedStylistConfigured()) throw error(503,'The hosted stylist is unavailable.');
         const message=clean(data.message,500);
         if(!message) throw error(400,'Describe what you want to change.');
         limit('chat:'+user.id,6);
@@ -154,7 +154,7 @@ const server=createServer(async(req,res)=>{
         return json(res,200,{edit});
       }
       case '/api/chat': {
-        if(!env.HF_TOKEN) throw error(503,'The hosted stylist is unavailable. You can still build looks on this page.');
+        if(!hostedStylistConfigured()) throw error(503,'The hosted stylist is unavailable. You can still build looks on this page.');
         const message=clean(data.message,1200);
         if(!message) throw error(400,'Enter a styling question.');
         return json(res,200,{turn:await chat(user,message)});

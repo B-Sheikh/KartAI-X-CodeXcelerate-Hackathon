@@ -71,6 +71,8 @@ const palettes = {
 const neutral = new Set(['Black','Grey','Navy','White','Ivory','Beige','Brown']);
 const leatherColors = new Set(['Black','Brown','Chocolate','Camel']);
 const maxOptions = 12;
+export const softPalette = ['White','Ivory','Beige','Taupe','Camel','Grey','Blush','Pink','Lavender','Mint','Sage','Blue'];
+export const wantsSofterColors = text => /\b(?:soft(?:er)?|pastel(?:s)?|muted|light(?:er)?)\s+(?:colou?rs?|tones?|palette)\b|\bpastels\b/i.test(text);
 
 function pairScore(first,second) {
   const a=colorFamilies[first] || first;
@@ -127,6 +129,7 @@ function optionsFor(slot,context,all=false) {
   for (const id of slot.styles) {
     const options=(variantsByStyle.get(id) || []).filter(piece=>
       piece.category===slot.category && (!context.noSkirts||piece.type!=='Skirt') && (!context.noDresses||piece.category!=='Dresses') && slot.colors.includes(piece.color) && !context.forbidden.has(piece.color) &&
+      (!context.palette || context.palette.includes(piece.color)) &&
       (!context.budget || piece.price<=context.budget) &&
       (!context.size || ['Accessories','Shoes'].includes(piece.category) || piece.sizes.includes(context.size)) &&
       (!context.shoeSize || piece.category!=='Shoes' || piece.sizes.includes(context.shoeSize))

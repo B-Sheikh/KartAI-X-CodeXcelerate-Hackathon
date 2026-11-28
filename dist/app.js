@@ -1,5 +1,5 @@
 import {products,variantsByStyle,byId,colors,rupees,totalOf} from './catalog.js';
-import {readIntent,buildLooks,getReplacements,sampleGarment} from './styling.js';
+import {readIntent,buildLooks,getReplacements,sampleGarment,softPalette,wantsSofterColors} from './styling.js';
 import {setupPhotoTransfer} from './photo-transfer.js';
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
@@ -363,18 +363,25 @@ $('#look-chat-form').addEventListener('submit',async event=>{
   button.disabled=field.disabled=true;
   signIn.hidden=true;
   status.textContent='Your stylist is reviewing the look…';
+  const softer=wantsSofterColors(message);
+  const canRebuildOffline=softer&&!/\b(?:shirt|tee|top|blouse|pants|trousers|jeans|skirt|dress|shoes|boots|sneakers|jacket|blazer|coat|bag|belt|scarf|accessories)\b/i.test(message);
   try {
     const response=await fetch('/api/revise-look',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
       message,brief:context.prompt,budget:context.budget,history:turns.slice(-4),
       slots:items.map((item,slot)=>({item:revisionItem(item),options:options[slot].map(revisionItem)}))
-    })});
-    if(response.status===401) {
+    })}).catch(()=>null);
+    const offline=!response||response.status>=500||response.status===429;
+    if(offline&&!canRebuildOffline) {
+      const issue=await response?.json().catch(()=>null);
+      throw new Error(issue?.error||'AI chat is unavailable. Try again or use Replace to edit a piece.');
+    }
+    if(response?.status===401) {
       signIn.hidden=false;
       throw new Error('Sign in to ask the AI stylist.');
     }
-    if(!response.headers.get('content-type')?.includes('application/json')) throw new Error('Open Afterform through its web server to use AI chat.');
-    const {edit,error}=await response.json();
-    if(!response.ok) throw new Error(error);
+    if(!offline&&!response.headers.get('content-type')?.includes('application/json')) throw new Error('Open Afterform through its web server to use AI chat.');
+    const {edit,error}=offline?{edit:{action:'rebuild'}}:await response.json();
+    if(!offline&&!response.ok) throw new Error(error);
     if(state.context!==originalContext||current!==state.looks[state.selected]||
       (current&&(items.length!==current.items.length||items.some((item,slot)=>item!==current.items[slot])))) {
       throw new Error('The selected look changed. Ask again to edit the current look.');
@@ -391,7 +398,8 @@ $('#look-chat-form').addEventListener('submit',async event=>{
     } else if(edit.action==='rebuild') {
       const updated={...context,prompt:[context.prompt,edit.brief].filter(Boolean).join(' '),
         mood:['casual','formal','party','solemn'].includes(edit.mood)?edit.mood:context.mood,
-        budget:getRequestedBudget(message)||context.budget};
+        budget:getRequestedBudget(message)||context.budget,
+        palette:softer||wantsSofterColors(edit.brief||'')?softPalette:context.palette};
       const alternatives=buildLooks({...updated,count:Math.max(3,updated.count)});
       const previous=items.map(item=>item.id).sort().join(',');
       const replacement=alternatives.find(look=>look.items.map(item=>item.id).sort().join(',')!==previous);
@@ -399,8 +407,8 @@ $('#look-chat-form').addEventListener('submit',async event=>{
         const next=editableLook(replacement,updated);
         state.looks[state.selected]=next;
         updatedKey=next;
-        reply='Here’s a revised look for '+rupees(totalOf(next.items))+'.';
-      } else reply='I couldn’t find a different look within those limits. Try a change to the style or budget.';
+        reply=(offline?'The AI stylist is unavailable. Here’s a softer-color look from the catalog for ':'Here’s a revised look for ')+rupees(totalOf(next.items))+'.';
+      } else reply=offline?'The AI stylist is unavailable, and the catalog has no different softer-color look within these limits. Try Replace to edit a piece.':'I couldn’t find a different look within those limits. Try a change to the style or budget.';
     }
     lookChatTurns.set(updatedKey,[...turns,{message,reply:reply||'What part would you like me to change?'}].slice(-8));
     field.value='';
