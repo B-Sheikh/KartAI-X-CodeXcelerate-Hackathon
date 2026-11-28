@@ -4,7 +4,9 @@ import {twilioSandbox} from './twilio-whatsapp.mjs';
 
 export function whatsapp({origin,get,run,hash,secret,chat,raw,error}) {
   const sandbox=twilioSandbox({origin,raw,error,deliver});
-  const ready=origin.startsWith('https:')&&hostedStylistConfigured()&&sandbox.ready;
+  const setupIssues=[...sandbox.setupIssues];
+  if(!origin.startsWith('https:')) setupIssues.push('the public origin must use HTTPS');
+  const ready=setupIssues.length===0;
   const processing=new Set();
 
   async function link(user) {
@@ -67,5 +69,12 @@ export function whatsapp({origin,get,run,hash,secret,chat,raw,error}) {
     if(!ready) throw error(503,'WhatsApp is unavailable.');
     return sandbox.webhook(req,res,url);
   }
-  return {ready,link,webhook};
+  function logSetup() {
+    if(!ready) console.warn('WhatsApp setup incomplete: '+setupIssues.join(' | '));
+    else {
+      console.info('Twilio WhatsApp webhook ready at '+origin+'/webhooks/twilio/whatsapp');
+      if(!hostedStylistConfigured()) console.warn('WhatsApp linking is available; stylist replies need a configured AI provider.');
+    }
+  }
+  return {ready,link,webhook,logSetup};
 }

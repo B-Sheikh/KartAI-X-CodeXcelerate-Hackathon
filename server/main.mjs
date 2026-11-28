@@ -166,4 +166,7 @@ const server=createServer(async(req,res)=>{
     if(!res.headersSent) json(res,reason.status||503,{error:reason.status?reason.message:'The service is temporarily unavailable. Please try again.'});
   }
 });
-server.listen(port,env.HOST||'127.0.0.1',()=>console.log('Afterform listening on port '+port));
+server.listen(port,env.HOST||'127.0.0.1',()=>{
+  console.log('Afterform listening on port '+port);
+  wa.logSetup();
+});

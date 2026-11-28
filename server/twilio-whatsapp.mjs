@@ -1,8 +1,14 @@
 import twilio from 'twilio';
 
 export function twilioSandbox({origin,raw,error,deliver}) {
-  const {TWILIO_ACCOUNT_SID:sid,TWILIO_AUTH_TOKEN:token,TWILIO_WHATSAPP_NUMBER:number}=process.env;
-  const ready=Boolean(/^AC[a-f0-9]{32}$/i.test(sid||'')&&token&&/^\d{8,15}$/.test(number||''));
+  const sid=process.env.TWILIO_ACCOUNT_SID?.trim()||'';
+  const token=process.env.TWILIO_AUTH_TOKEN?.trim()||'';
+  const number=(process.env.TWILIO_WHATSAPP_NUMBER||'').trim()
+    .replace(/^whatsapp:\s*/i,'').replace(/^\+/,'').replace(/[\s()-]/g,'');
+  const setupIssues=[];
+  if(!/^AC[a-f0-9]{32}$/i.test(sid)) setupIssues.push('TWILIO_ACCOUNT_SID must be an AC-prefixed Account SID');
+  if(!token) setupIssues.push('TWILIO_AUTH_TOKEN is missing');
+  if(!/^[1-9]\d{7,14}$/.test(number)) setupIssues.push('TWILIO_WHATSAPP_NUMBER must be the sandbox sender with its country code');
   const path='/webhooks/twilio/whatsapp';
   const sender='whatsapp:+'+number;
 
@@ -49,5 +55,5 @@ export function twilioSandbox({origin,raw,error,deliver}) {
       else if(reason.status!==409) console.error('Twilio WhatsApp processing failed.');
     }
   }
-  return {ready,number,webhook};
+  return {setupIssues,number,webhook};
 }
