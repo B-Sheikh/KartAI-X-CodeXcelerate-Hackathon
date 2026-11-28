@@ -5,3 +5,5 @@ art/
 .env.*
 !.env.example
 *.zip
+.data/
+.playwright-cli/

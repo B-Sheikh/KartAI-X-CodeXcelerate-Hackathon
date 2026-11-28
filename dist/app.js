@@ -1,5 +1,6 @@
 import {products,variantsByStyle,byId,colors,rupees,totalOf} from './catalog.js';
 import {readIntent,buildLooks,getReplacements,sampleGarment} from './styling.js';
+import {setupPhotoTransfer} from './photo-transfer.js';
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
 const paths={
@@ -349,6 +350,7 @@ form.addEventListener('submit',event=>{event.preventDefault();runStylist();});
 garmentFile.addEventListener('change',()=>{void loadPhoto(garmentFile.files[0]);garmentFile.value='';});
 cameraFile.addEventListener('change',()=>{void loadPhoto(cameraFile.files[0]);cameraFile.value='';});
 $('#camera-trigger').addEventListener('click',()=>cameraFile.click());
+setupPhotoTransfer(loadPhoto);
 $('#sample-photo').addEventListener('click',async()=>{
   try{
     const response=await fetch('/assets/p03.webp');

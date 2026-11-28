@@ -6,7 +6,7 @@ Afterform is a mobile-friendly fashion storefront and outfit stylist. The 112-st
 
 ## Run locally
 
-From this directory, run `python -m http.server 4176 --directory dist`, then open `http://127.0.0.1:4176`. No build, API key, or external service is required. Publish the contents of `dist` to a static web host.
+Use Node.js 24 or newer. From this directory, run `npm ci`, copy `.env.example` to `.env`, and run `npm start`. Open `http://localhost:4176`. Store browsing and the original look builder work without credentials. See [hosted stylist setup](docs/hosted-stylist.md) for public hosting, phone photo transfer, personal chat, accounts, and WhatsApp.
 
 ## Demo
 
@@ -19,6 +19,6 @@ From this directory, run `python -m http.server 4176 --directory dist`, then ope
 
 A local intent classifier recognizes common style briefs. The recommendation engine ranks curated menswear, womenswear, or unisex outfit formulas against the occasion, palette, clothing and shoe sizes, and budget. Replacements stay inside the slot’s approved garment choices. Each result explains the outfit formula and uses purchasable demo catalog items. Image color is estimated on-device by sampling foreground pixels near the center of the photo and comparing them to color prototypes. The shopper can correct the color and garment type. The system selects catalog products and can suggest fewer looks when filters limit the available combinations.
 
-Inventory, product photography, prices, and checkout are illustrative. The cart is stored in the current browser. Uploaded garment photos are processed in the browser and are not sent to a server.
+Inventory, product photography, prices, and checkout are illustrative. The cart is stored in the current browser. Color estimation runs in the browser. When a shopper chooses QR transfer, the server temporarily holds a resized photo in memory until the laptop retrieves it or the transfer expires.
 
 Campaign and product imagery was generated with built-in ImageGen using fashion campaign, editorial triptych, and studio contact-sheet prompts. Colorway previews preserve the studio photo composition and are digitally recolored. The storefront uses fictional labels and original graphic artwork. Optimized WebP assets are in `dist/assets`. Fonts are distributed under their accompanying OFL files.

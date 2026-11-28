@@ -1,0 +1,83 @@
+import {createHmac,timingSafeEqual} from 'node:crypto';
+import {rupees} from '../dist/catalog.js';
+import {clean} from './stylist.mjs';
+
+export function whatsapp({origin,get,run,hash,secret,chat,raw,error}) {
+  const env=process.env;
+  const ready=Boolean(origin.startsWith('https:')&&env.HF_TOKEN&&env.WHATSAPP_TOKEN&&/^\d+$/.test(env.WHATSAPP_PHONE_ID||'')&&
+    env.WHATSAPP_APP_SECRET&&env.WHATSAPP_VERIFY_TOKEN&&/^v\d+\.0$/.test(env.WHATSAPP_GRAPH_VERSION||'')&&/^\d{8,15}$/.test(env.WHATSAPP_NUMBER||''));
+  const processing=new Set();
+
+  async function link(user) {
+    if(!ready) throw error(503,'WhatsApp is unavailable.');
+    const code=secret();
+    await run('UPDATE users SET code=?,expires=? WHERE id=?',hash(code),Date.now()+600000,user.id);
+    return 'https://wa.me/'+env.WHATSAPP_NUMBER+'?text='+encodeURIComponent('LINK '+code);
+  }
+  async function replyTo(message,phone) {
+    const body=clean(message.text?.body,1200);
+    const code=body.match(/^LINK ([a-f0-9]{48})$/i);
+    const user=await get('SELECT * FROM users WHERE phone=?',phone);
+    if(code) {
+      const digest=hash(code[1].toLowerCase());
+      const owner=await get('SELECT id FROM users WHERE code=? AND expires>?',digest,Date.now());
+      if(!owner||(user&&user.id!==owner.id)) return 'That code expired or this number is already linked. Manage the connection in your Afterform style profile.';
+      const linked=await run('UPDATE users SET phone=?,code=NULL,expires=NULL,revision=revision+1 WHERE id=? AND code=? AND expires>?',phone,owner.id,digest,Date.now());
+      if(!linked.changes) return 'This link expired. Generate a fresh link in your Afterform style profile.';
+      return 'Your Afterform stylist is connected. Tell me what you’re dressing for in your own words. Send STOP to disconnect.';
+    }
+    if(/^stop$/i.test(body)) {
+      if(user) await run('UPDATE users SET phone=NULL,code=NULL,revision=revision+1 WHERE id=? AND phone=?',user.id,phone);
+      return 'WhatsApp styling disconnected.';
+    }
+    if(!user) return 'Open your Afterform style profile and link WhatsApp to start chatting with your stylist.';
+    if(!body) return 'Send a text message describing the outfit or piece you want to style.';
+    const turn=await chat(user,body);
+    return turn.reply+turn.items.map(item=>'\n• '+item.name+' ('+item.color+') · '+rupees(item.price)).join('')+
+      (turn.noMatch?'\nNo catalog look fits those filters right now.':'')+
+      (turn.link?'\nReview your order on Afterform: '+turn.link:'');
+  }
+  async function deliver(message) {
+    const phone=message.from;
+    const id=message.id;
+    if(!/^\d{8,15}$/.test(phone||'')||typeof id!=='string') return;
+    if(processing.has(id)) throw error(503,'Message is processing.');
+    processing.add(id);
+    try {
+      const previous=await get('SELECT reply,sent FROM inbound WHERE id=?',id);
+      if(previous?.sent) return;
+      const reply=previous?.reply ?? await replyTo(message,phone);
+      if(!previous) {
+        await run('DELETE FROM inbound WHERE created < ?',Math.floor(Date.now()/1000)-604800);
+        await run('INSERT INTO inbound(id,reply) VALUES (?,?)',id,reply);
+      }
+      const response=await fetch('https://graph.facebook.com/'+env.WHATSAPP_GRAPH_VERSION+'/'+env.WHATSAPP_PHONE_ID+'/messages',{
+        method:'POST',signal:AbortSignal.timeout(10000),
+        headers:{Authorization:'Bearer '+env.WHATSAPP_TOKEN,'Content-Type':'application/json'},
+        body:JSON.stringify({messaging_product:'whatsapp',to:phone,type:'text',text:{body:reply,preview_url:false}})
+      });
+      if(!response.ok) throw new Error('WhatsApp delivery failed ('+response.status+').');
+      await run('UPDATE inbound SET sent=1 WHERE id=?',id);
+    } finally { processing.delete(id); }
+  }
+  async function webhook(req,res,url) {
+    if(!ready) throw error(503,'WhatsApp is unavailable.');
+    if(req.method==='GET') {
+      if(url.searchParams.get('hub.mode')!=='subscribe'||url.searchParams.get('hub.verify_token')!==env.WHATSAPP_VERIFY_TOKEN) throw error(403,'Verification failed.');
+      return res.end(url.searchParams.get('hub.challenge')||'');
+    }
+    if(req.method!=='POST') throw error(405,'Method unavailable.');
+    const payload=await raw(req,1048576);
+    const signature=req.headers['x-hub-signature-256']||'';
+    const expected='sha256='+createHmac('sha256',env.WHATSAPP_APP_SECRET).update(payload).digest('hex');
+    if(!/^sha256=[a-f0-9]{64}$/.test(signature)||!timingSafeEqual(Buffer.from(signature),Buffer.from(expected))) throw error(403,'Invalid signature.');
+    for(const entry of JSON.parse(payload).entry||[]) {
+      for(const {value} of entry.changes||[]) {
+        if(value?.metadata?.phone_number_id!==env.WHATSAPP_PHONE_ID) continue;
+        for(const message of value.messages||[]) await deliver(message);
+      }
+    }
+    res.end('OK');
+  }
+  return {ready,link,webhook};
+}

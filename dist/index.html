@@ -60,6 +60,46 @@
 <section id="studio" class="studio" aria-labelledby="studio-title">
   <div class="shell studio-inner">
     <div class="studio-header"><h2 id="studio-title">The Styling <em>Room.</em></h2><p>Choose a wardrobe, then tell us where you’re going or start with a piece you own.</p></div>
+    <section id="personal-stylist" aria-labelledby="personal-title">
+      <h3 id="personal-title">Your personal stylist</h3>
+      <p>Chat in your own language. Save your preferences and continue on WhatsApp if you choose.</p>
+      <form class="personal-account" method="post" hidden>
+        <label>Username <input name="username" autocomplete="username" pattern="[a-zA-Z0-9_.\-]{3,32}" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required></label>
+        <div class="personal-controls"><button class="btn btn-wine" type="submit" value="register">Create account</button><button class="btn btn-outline" type="submit" value="login">Sign in</button></div>
+      </form>
+      <div class="personal-chat" hidden>
+        <details>
+          <summary>Style preferences</summary>
+          <form class="personal-profile" method="post">
+            <label>What should I call you? <input name="name" maxlength="70"></label>
+            <label>Language or dialect <input name="language" maxlength="70" placeholder="e.g. Tamil in Latin script"></label>
+            <label>Wardrobe <select name="wardrobe"><option value="">No preference</option><option value="menswear">Menswear</option><option value="womenswear">Womenswear</option><option value="mixed">Unisex</option></select></label>
+            <label>Clothing size <select name="size"><option value="">Any size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></label>
+            <label>UK shoe size <select name="shoeSize"><option value="">Any size</option><option>UK 5</option><option>UK 6</option><option>UK 7</option><option>UK 8</option><option>UK 9</option><option>UK 10</option></select></label>
+            <label>Style, budget, and fit preferences <textarea name="preferences" rows="2" maxlength="350" placeholder="e.g. breathable layers, neutral colors, under ₹4,000"></textarea></label>
+            <button class="btn btn-outline" type="submit">Save preferences</button>
+          </form>
+        </details>
+        <ol class="personal-history" aria-label="Recent messages" aria-live="polite"></ol>
+        <p class="personal-ai-status" hidden>Personal chat is currently unavailable. You can still build looks below.</p>
+        <form class="personal-message" method="post">
+          <label>Message your stylist <textarea name="message" rows="2" maxlength="1200" required placeholder="e.g. Kal college fest hai, black jeans ke saath kya pehnu?"></textarea></label>
+          <p>Recent messages and preferences sync across your account and are sent to the hosted AI provider. Keep addresses and payment details out of chat.</p>
+          <button class="btn btn-wine" type="submit">Send</button>
+        </form>
+        <p class="personal-whatsapp"></p>
+        <div class="personal-controls">
+          <button type="button" class="text-link" data-personal="link">Link WhatsApp</button>
+          <a class="text-link personal-link" hidden target="_blank" rel="noopener noreferrer">Open WhatsApp</a>
+          <button type="button" class="text-link" data-personal="session">Check connection</button>
+          <button type="button" class="text-link" data-personal="unlink">Disconnect WhatsApp</button>
+          <button type="button" class="text-link" data-personal="clear">Clear chat</button>
+          <button type="button" class="text-link" data-personal="logout">Sign out</button>
+        </div>
+      </div>
+      <p role="status"></p>
+    </section>
     <div class="studio-layout">
       <form id="stylist" class="stylist-form">
         <div class="mode-controls" aria-label="Styling mode">
@@ -75,9 +115,9 @@
           </div>
         </fieldset>
         <div id="photo-fields" hidden>
-          <label class="upload" for="garment-file"><span id="upload-icon" data-icon="camera"></span><img id="photo-preview" alt="Uploaded garment" hidden><span><strong id="upload-name">Upload a garment photo</strong><small>Up to 15 MB · Photo stays on this device</small></span></label>
+          <label class="upload" for="garment-file"><span id="upload-icon" data-icon="camera"></span><img id="photo-preview" alt="Uploaded garment" hidden><span><strong id="upload-name">Choose a garment photo</strong><small>Up to 15 MB · Color is estimated in your browser</small></span></label>
           <input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" id="garment-file" class="sr-only">
-          <div class="image-actions"><button type="button" id="camera-trigger" class="text-link">Take a photo</button><button type="button" id="sample-photo" class="text-link">Try with a blue shirt</button></div>
+          <div class="image-actions"><button type="button" id="camera-trigger" class="text-link" hidden>Take a photo</button><button type="button" id="phone-transfer" class="text-link" hidden>Use my phone</button><button type="button" id="sample-photo" class="text-link">Try with a blue shirt</button></div>
           <input type="file" accept="image/*" capture="environment" id="camera-file" class="sr-only" tabindex="-1">
           <div class="form-grid photo-options"><label>Piece in the photo<select id="own-category"><option value="Tops">Top / shirt</option><option value="Bottoms">Bottoms</option><option>Dresses</option><option>Outerwear</option><option>Shoes</option><option>Accessories</option></select></label><label>Find me<select id="match-category"><option value="all">A complete look</option><option value="Bottoms">Trousers, skirts &amp; more</option><option>Tops</option><option value="Outerwear">A layer</option><option>Shoes</option><option>Accessories</option></select></label></div>
         </div>
@@ -123,8 +163,18 @@
 <dialog id="product-dialog" class="dialog product-dialog" aria-labelledby="product-title"></dialog>
 <dialog id="swap-dialog" class="dialog swap-dialog" aria-labelledby="swap-title"></dialog>
 <dialog id="cart-dialog" class="dialog cart-dialog" aria-labelledby="cart-title"></dialog>
+<dialog id="transfer-dialog" class="dialog transfer-dialog" aria-labelledby="transfer-title">
+  <form method="dialog">
+    <div class="dialog-head"><h2 id="transfer-title">Use your phone</h2><button class="icon-btn" aria-label="Close">×</button></div>
+    <p role="status"></p>
+    <img alt="Scan to open the garment photo upload page" hidden>
+    <a class="text-link" target="_blank" rel="noopener noreferrer" hidden>Open the photo page</a>
+    <p>Your photo is temporarily relayed to this browser for color estimation.</p>
+  </form>
+</dialog>
 <div id="toast" class="toast" role="status"></div>
 <script type="module" src="/app.js"></script>
 <script type="module" src="/edition.js"></script>
+<script type="module" src="/personal.js"></script>
 </body>
 </html>

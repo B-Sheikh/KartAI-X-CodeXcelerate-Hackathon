@@ -52,3 +52,26 @@
  .grid-swatch{width:16px;height:16px}
 }
 @media(max-width:420px){.product-detail>img{max-height:240px;object-fit:contain}.wardrobe-options span{padding-inline:.5rem}}
+#personal-stylist,.personal-review{background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:clamp(1rem,3vw,2rem);margin-block:1.5rem}
+#personal-stylist h3,.personal-review h3{font-family:Instrument,Georgia,serif;font-size:2rem}
+.personal-chat,.personal-account,.personal-profile,.personal-message{display:grid;gap:.7rem;margin-top:1rem}
+.personal-account,.personal-profile{grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));align-items:end}
+#personal-stylist label{display:grid;gap:.3rem}
+#personal-stylist :is(input,textarea,select){width:100%;padding:.55rem;border:1px solid var(--line);background:#fff}
+#personal-stylist button[type=submit]{justify-self:start}
+.personal-controls{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem}
+.personal-history{list-style:none;padding:0;max-height:28rem;overflow:auto;margin:0}
+.personal-history li{padding:.75rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere;white-space:pre-wrap}
+.personal-history strong{color:var(--wine)}
+#personal-stylist summary{cursor:pointer}
+#personal-stylist [role=status]{margin-top:.6rem}
+.personal-review p{margin-top:.35rem}
+.transfer-dialog{width:min(28rem,calc(100vw - 2rem));padding:1.5rem}
+.transfer-dialog img{width:min(100%,18rem);margin:.75rem auto;background:#fff}
+.transfer-dialog a{display:inline-block;margin-bottom:.5rem}
+.phone-photo{width:min(100% - 2rem,32rem);margin:2rem auto}
+.phone-photo h1{font-size:clamp(2.75rem,10vw,4.75rem);margin:1rem 0}
+.phone-photo form{display:grid;gap:.75rem;margin-block:1rem}
+.phone-photo label{cursor:pointer}
+.phone-photo form:has(#phone-camera:focus-visible) label[for=phone-camera],.phone-photo form:has(#phone-file:focus-visible) label[for=phone-file]{outline:2px solid var(--wine);outline-offset:3px}
+.phone-photo img{max-height:40vh;object-fit:contain}
