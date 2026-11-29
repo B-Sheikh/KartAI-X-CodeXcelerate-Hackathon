@@ -1,0 +1,17 @@
+.setup-guide{max-width:890px;margin:auto;padding:clamp(2.5rem,7vw,6rem) clamp(1.15rem,5vw,3rem)}
+.setup-intro{padding-bottom:2.5rem;border-bottom:1px solid var(--line)}
+.setup-intro h1{font:400 clamp(3rem,8vw,6rem)/.98 Instrument,Georgia,serif;letter-spacing:-.035em;text-wrap:balance}
+.setup-intro p{max-width:39rem;margin:1rem 0 1.25rem;color:var(--muted)}
+.setup-steps{margin:0;padding:0;list-style:none;counter-reset:setup}
+.setup-steps li{counter-increment:setup;position:relative;padding:1.75rem 0 1.75rem clamp(2.25rem,6vw,3.4rem);border-bottom:1px solid var(--line)}
+.setup-steps li::before{content:counter(setup);position:absolute;top:1.74rem;left:0;display:grid;place-items:center;width:1.8rem;height:1.8rem;border-radius:50%;background:#e9e0cc;color:#523c17;font-size:.85rem;font-weight:700;font-variant-numeric:tabular-nums}
+.setup-guide h2{font-size:clamp(1.17rem,3vw,1.55rem);letter-spacing:-.02em}
+.setup-steps p,.setup-note p{max-width:42rem;margin:.48rem 0 0;color:var(--muted)}
+.setup-steps img{display:block;width:100%;height:auto;margin-top:1rem;border:1px solid var(--line);border-radius:.8rem;background:#fffdf8}
+.setup-action a{font-weight:700;color:var(--gold)}
+.setup-guide details{margin-top:.85rem;padding:.65rem .8rem;border-radius:.6rem;background:#efe9db}
+.setup-guide summary{cursor:pointer;font-weight:700}
+.setup-guide pre{margin:.7rem 0 .1rem;overflow:auto;font-size:.86rem}
+.setup-note{margin-top:1.65rem;padding:1rem;border:1px solid var(--line);border-radius:.8rem}
+.setup-guide .cta:active{transition-duration:100ms;transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){.setup-guide .cta:active{transform:none}}

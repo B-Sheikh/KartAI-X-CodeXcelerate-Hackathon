@@ -1,31 +1,25 @@
 <!doctype html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Upload a catalog, customize the launcher and install Afterform.">
-<title>Setup Guide · Afterform</title><link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/merchant/portal.css">
-<script type="module" src="/merchant/guide.js"></script></head>
-<body>
-<header class="mast"><a href="/merchant.html" class="brand">AFTERFORM<span>.</span> <small>For merchants</small></a><nav aria-label="Main"><a href="/merchant.html">Overview</a><a href="/merchant-guide.html" aria-current="page">Setup guide</a><a href="/merchant-workspace.html">Workspace</a><a href="/merchant-use-cases.html">Use cases</a></nav></header><main id="main">
-<section id="walkthrough" class="walkthrough" aria-labelledby="workflow-title">
- <div class="workflow-heading"><h2 id="workflow-title">From catalog <em>to storefront.</em></h2><p>Set it up once. Update the catalog whenever your products change.</p></div>
- <article class="chapter"><div class="chapter-copy"><p class="chapter-index">01 / Catalog</p><h3>Start with your CSV.</h3><p>Upload your product rows, links, and images. Add size, wardrobe, and tags for recommendations, or model and measurements for compatibility.</p></div><div class="chapter-visual">
-  <div class="visual-paper csv-preview"><div class="visual-title"><span>parts-catalog.csv</span><span class="visual-tag">Sample catalog</span></div>
-  <table><thead><tr><th>SKU</th><th>Part</th><th>Model</th></tr></thead><tbody><tr><td>BR100</td><td>Bracket</td><td>MODEL-A</td></tr><tr><td>BR120</td><td>Long bracket</td><td>MODEL-A</td></tr><tr><td>MT200</td><td>Mount</td><td>MODEL-B</td></tr></tbody></table></div>
- </div></article>
- <article class="chapter"><div class="chapter-copy"><p class="chapter-index">02 / Appearance</p><h3>Make it yours.</h3><p>Choose the button label, color, icon, and corner. Preview how the finder will look on your site.</p></div><div class="chapter-visual">
-  <div class="visual-paper appearance-demo"><div class="visual-title"><span>Launcher preview</span><span class="visual-tag">Try a color</span></div>
-  <div class="swatches" aria-label="Example launcher colors"><button type="button" data-swatch="gold" aria-label="Gold" aria-pressed="true"></button><button type="button" data-swatch="forest" aria-label="Forest green" aria-pressed="false"></button><button type="button" data-swatch="wine" aria-label="Burgundy" aria-pressed="false"></button></div>
-  <div class="example-launcher" data-color="gold">Find the right item</div></div>
- </div></article>
- <article class="chapter"><div class="chapter-copy"><p class="chapter-index">03 / Installation</p><h3>Paste it once.</h3><p>Copy your install code into your site’s custom-code area. Return here to confirm the finder loaded.</p><a class="quiet" href="/merchant-workspace.html#setup">Open merchant setup <span aria-hidden="true">↗</span></a></div><div class="chapter-visual">
-  <div class="visual-paper code-preview"><div class="visual-title"><span>Storefront install code</span><span class="visual-tag">Example</span></div><pre><span>&lt;script</span> defer
-  src="/merchant/widget.js"
-  data-afterform-store="…"
-<span>&gt;&lt;/script&gt;</span></pre></div>
- </div></article>
-</section>
-
-</main><footer><a href="/merchant.html" class="brand">AFTERFORM<span>.</span></a><a href="/">Visit the clothing demo</a></footer>
-</body>
-</html>
+<title>Setup Guide · Afterform</title>
+<meta name="description" content="Add the Afterform finder to your storefront in five steps.">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/merchant/portal.css"><link rel="stylesheet" href="/merchant/setup-guide.css">
+</head><body>
+<header class="mast"><a href="/merchant.html" class="brand">AFTERFORM<span>.</span> <small>For merchants</small></a><nav aria-label="Main"><a href="/merchant.html">Overview</a><a href="/merchant-guide.html" aria-current="page">Setup guide</a><a href="/merchant-workspace.html">Workspace</a><a href="/merchant-use-cases.html">Use cases</a></nav></header>
+<main class="setup-guide">
+  <div class="setup-intro"><h1>Add a finder to <em>your store.</em></h1><p>Bring a product spreadsheet and access to your site’s custom code. We’ll walk you from your first sign-in to checking the button on your storefront.</p><a class="cta" href="/merchant-workspace.html">Open Merchant Workspace</a></div>
+  <ol class="setup-steps">
+    <li id="step-1"><h2>Create your account</h2><p>Open the Merchant Workspace and choose Create account. Enter a username and password, then sign in if prompted.</p><img src="/merchant/guide/account.webp" alt="Workspace sign-in and Create account form" loading="lazy"> </li>
+    <li id="step-2"><h2>Add your store</h2><p>Enter your store name and storefront URL, then select Create store. Choose the button text, color, icon and corner. Keep Enable widget checked and save your settings.</p><img src="/merchant/guide/store.webp" alt="Store name and website address fields beside the button preview" loading="lazy"> </li>
+    <li id="step-3"><h2>Import your products</h2><p>Download a sample CSV or start with your own spreadsheet. Include a product code (SKU), name, type, and product page link. Save it as CSV, choose the file, and select Import catalog. Use the preview to try a search.</p><p class="setup-action"><a href="/merchant/catalog-template.csv" download>Download sample CSV</a></p><img src="/merchant/guide/catalog.webp" alt="Catalog import panel and product table" loading="lazy"> </li>
+    <li id="step-4"><h2>Copy and paste the button code</h2><p>Select Copy install code. In your website editor, paste it into a site-wide custom HTML or footer code area. If you edit HTML directly, paste it just above <code>&lt;/body&gt;</code> in the page or shared layout. Publish your changes.</p><img src="/merchant/guide/paste.webp" alt="Illustration showing the widget script immediately before the closing body tag" loading="lazy"><details><summary>See the HTML example</summary><pre><code>&lt;script defer
+  src="https://your-afterform-host.example/merchant/widget.js"
+  data-afterform-store="YOUR_STORE_ID"&gt;&lt;/script&gt;
+&lt;/body&gt;</code></pre><p>Use the exact code from your workspace. The URL and store ID above are examples.</p></details> </li>
+    <li id="step-5"><h2>Check that it works</h2><p>Open your storefront and click the new button. Try a search and open a result. Back in the workspace, select Check installation to confirm the button loaded on your site.</p><img src="/merchant/guide/install.webp" alt="Install snippet and Check installation controls in the workspace" loading="lazy"> </li>
+  </ol>
+  <aside class="setup-note"><h2>Local and public stores</h2><p>For the local Grain &amp; Gauge demo, enter <code>http://localhost:4180</code> and paste the generated script into <code>dist/grain-gauge.html</code>. For a public store, use an HTTPS Afterform backend and public product links. Photo search appears when the backend has a vision provider configured.</p></aside>
+</main>
+<footer><a href="/merchant.html" class="brand">AFTERFORM<span>.</span></a><a href="/merchant-use-cases.html">Explore use cases</a></footer>
+</body></html>

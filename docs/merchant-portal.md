@@ -1,5 +1,7 @@
 # Afterform for merchants
 
+See the [illustrated merchant setup guide](merchant-setup-guide.md) for account creation, CSV import, and snippet placement.
+
 Afterform for merchants lets a store add a shopper assistant to its existing website. The merchant uploads a product catalog, chooses how the button looks, and copies a small script into the site. The assistant links shoppers back to products from that store.
 
 ## What shoppers can do
