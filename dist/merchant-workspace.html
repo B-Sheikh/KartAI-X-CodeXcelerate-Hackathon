@@ -22,8 +22,8 @@
       <div class="steps">
         <form id="settings" class="panel">
           <p class="step-label">Store details</p><h3>Where will the finder live?</h3>
-          <div class="fields"><label>Store name<input name="name" required maxlength="100" placeholder="Your store"></label><label>Website origin<input name="websiteOrigin" type="url" required placeholder="https://yourstore.example"></label></div>
-          <p class="hint">Use the website address up to the domain and port. For local testing, use an HTTP localhost address.</p>
+          <div class="fields"><label>Store name<input name="name" required maxlength="100" placeholder="Your store"></label><label>Website address<input name="websiteOrigin" type="url" required placeholder="https://yourstore.example"></label></div>
+          <p class="hint">Paste your storefront URL. We save its domain and port so the widget can run across your site.</p>
           <div id="appearance" hidden><h4>Launcher appearance</h4>
             <div class="fields"><label>Button label<input name="label" required maxlength="60" value="Find the right item"></label><label>Brand color<input name="color" type="color" value="#8a682c"></label>
             <label>Icon<select name="icon"><option value="scan">Scan</option><option value="search">Search</option><option value="spark">Spark</option></select></label>
@@ -34,15 +34,16 @@
         </form>
         <form id="catalog" class="panel" hidden>
           <p class="step-label">Catalog</p><h3>Import your catalog.</h3>
-          <p>Download the sample CSV to see both catalog formats. Use catalog attributes for recommendations and model codes or standards for compatibility.</p>
+          <p>Download the sample CSV to see both catalog formats. Use product details for recommendations, model codes or standards to check fit, and optional price and stock columns for your listings.</p>
           <a href="/merchant/catalog-template.csv" download>Download sample CSV</a><p class="hint">Sample links point to this project’s local server on port 4176.</p>
-          <label class="file-field">Catalog CSV<input name="csv" type="file" accept=".csv,text/csv" required></label>
+          <button type="button" class="secondary" id="download-grain-catalog">Download Grain &amp; Gauge CSV</button><p class="hint">Save the store website address first. This download uses that address in the catalog.</p><label class="file-field">Catalog CSV<input name="csv" type="file" accept=".csv,text/csv" required></label>
           <button class="solid">Import catalog</button><p id="catalog-status" class="notice" role="status"></p><ul id="catalog-errors" class="errors"></ul>
           <div class="table-wrap" id="catalog-table" hidden><table><thead><tr><th>SKU</th><th>Product</th><th>Matching details</th></tr></thead><tbody></tbody></table></div>
         </form>
         <section id="install" class="panel" hidden>
           <p class="step-label">Installation</p><h3>Add the widget to your site.</h3>
           <p id="install-help">Paste this snippet into your website’s custom-code area or just before the closing body tag.</p>
+          <p class="hint">The assistant opens on your storefront. Shoppers can search your catalog there and use a photo when image analysis is enabled.</p>
           <label>Install snippet<textarea id="snippet" readonly rows="3" spellcheck="false"></textarea></label>
           <div class="actions"><button type="button" class="solid" id="copy-code">Copy install code</button><button type="button" class="secondary" id="check-install">Check installation</button></div>
           <p id="install-status" class="notice" role="status"></p>

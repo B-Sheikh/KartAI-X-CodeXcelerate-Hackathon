@@ -26,6 +26,26 @@ function previewAppearance(){
   preview.style.color=(.2126*values[0]+.7152*values[1]+.0722*values[2])>.179?'#121018':'#fff';
 }
 settings.addEventListener('input',previewAppearance);
+$('#download-grain-catalog').addEventListener('click',async()=>{
+  const origin=selected?.websiteOrigin;
+  if(!origin) return;
+  try {
+    const response=await fetch('/grain-gauge/catalog.csv');
+    if(!response.ok) throw Error('Could not download the Grain & Gauge catalog.');
+    const local=['localhost','127.0.0.1','[::1]'].includes(new URL(origin).hostname);
+    const csv=(await response.text())
+      .replaceAll('http://localhost:4176/grain-gauge.html#',origin+(local?'/grain-gauge.html#':'/#'))
+      .replaceAll('http://localhost:4176/',origin+'/');
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+    const link=document.createElement('a');
+    link.href=url;
+    link.download='grain-gauge-catalog.csv';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  } catch(error) {
+    note('catalog-status',error.message,true);
+  }
+});
 function drawParts(parts){
   const tbody=$('#catalog-table tbody');
   tbody.replaceChildren();
@@ -94,6 +114,9 @@ settings.addEventListener('submit',async event=>{
   event.preventDefault();const submit=$('#save-settings');submit.disabled=true;
   try{
     const data={...Object.fromEntries(new FormData(settings)),enabled:fields.enabled.checked};
+    const website=new URL(data.websiteOrigin);
+    if(website.username||website.password) throw Error('Enter a website address without a username or password.');
+    data.websiteOrigin=website.origin;
     const {merchant}=await api(selected?'merchants/'+selected.id:'merchants',{method:selected?'PATCH':'POST',data});
     await refresh(merchant.id);note('settings-status','Store settings saved.');
   }catch(error){note('settings-status',error.message,true);}

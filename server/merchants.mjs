@@ -1,5 +1,5 @@
 import {randomBytes} from 'node:crypto';
-import {catalogFromCsv,clean,httpError,inspectPhoto,matchPart,recommendProducts,recommendationFilters,publicUrl} from './part-matching.mjs';
+import {catalogFromCsv,clean,httpError,inspectPhoto,photoAnalysisAvailable,matchPart,recommendProducts,recommendationFilters,publicUrl} from './part-matching.mjs';
 
 export function merchantBackend({origin,raw,json,limit,db,env}) {
   const {get,all,run}=db;
@@ -81,7 +81,7 @@ export function merchantBackend({origin,raw,json,limit,db,env}) {
       res.writeHead(204,{'Access-Control-Allow-Methods':action==='config'?'GET':'POST','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'600'});
       return res.end();
     }
-    if(action==='config' && req.method==='GET') return json(res,200,{widget:config(row),photoAnalysis:Boolean(env.HF_TOKEN&&env.HF_PART_VISION_MODEL),modes:[...new Set(JSON.parse(row.catalog).map(item=>item.mode||'compatibility'))],filters:recommendationFilters(JSON.parse(row.catalog))});
+    if(action==='config' && req.method==='GET') return json(res,200,{widget:config(row),photoAnalysis:photoAnalysisAvailable(env),finishSearch:JSON.parse(row.catalog).some(item=>item.preferences?.tags?.includes('photo finish')),modes:[...new Set(JSON.parse(row.catalog).map(item=>item.mode||'compatibility'))],filters:recommendationFilters(JSON.parse(row.catalog))});
     if(action==='config'||req.method!=='POST') throw httpError(405,'Method unavailable.');
     if(!requestOrigin) throw httpError(403,'Open the widget from the registered storefront or service preview.');
     if(action==='loaded') {

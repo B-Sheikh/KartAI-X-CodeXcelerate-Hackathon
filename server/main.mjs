@@ -101,6 +101,9 @@ const server=createServer(async(req,res)=>{
   try {
     const url=new URL(req.url,origin);
     const path=url.pathname;
+    if(path==='/grain-gauge.html'&&origin==='http://localhost:4180') {
+      res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' http://localhost:4176; connect-src 'self' http://localhost:4176; img-src 'self' http://localhost:4176 blob: data:; style-src 'self' 'unsafe-inline' http://localhost:4176; frame-ancestors 'none'");
+    }
     if(path==='/webhooks/whatsapp'||path==='/webhooks/twilio/whatsapp') return await wa.webhook(req,res,url);
     if(path.startsWith('/api/photo-transfer/')) return await transfer(req,res,path);
     if(path.startsWith('/api/widget/')) return await merchants.widget(req,res,path);

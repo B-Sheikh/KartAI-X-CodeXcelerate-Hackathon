@@ -27,3 +27,12 @@ flowchart LR
 4. Preview a search, customize the launcher, then copy the install script and check the installation. For a public store, use a publicly reachable HTTPS deployment of the Node server.
 
 See the [setup and API guide](replacement-widget-api.md) for the CSV columns, installation details, and deployment configuration. The [clothing storefront](http://localhost:4176/#studio) is the separate shopper-facing demo.
+
+## Grain & Gauge local demo
+
+On Windows, run `Start Afterform Demo.bat`. It starts the merchant workspace on port 4176, Grain & Gauge on port 4180, and local Ollama. The first run downloads the vision model if needed.
+
+1. Create a store in the local workspace and enter http://localhost:4180 as the website address.
+2. Use **Download Grain & Gauge CSV**, then import the 140-row catalog.
+3. Paste **Copy install code** above the closing body tag in `dist/grain-gauge.html`. Refresh the storefront and check installation.
+4. Open the widget and take or upload a photo. If a visible wood shade matches a catalog paint, the widget shows the paint and its associated brush. To demonstrate a verified replacement, search for rear leg, model CH-100, length 450 mm.

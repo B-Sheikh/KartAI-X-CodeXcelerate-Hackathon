@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Grain & Gauge woodworking and repair supplies. Shop timber, furniture parts, finishes, hardware and tools.">
+<title>Grain &amp; Gauge — Workshop Supply</title>
+<link rel="stylesheet" href="/grain-gauge/shop.css">
+<script type="module" src="/grain-gauge/shop.js"></script>
+</head>
+<body>
+<a class="skip" href="#catalog">Skip to catalog</a>
+<header class="mast">
+  <div class="shell nav">
+    <a class="brand" href="/grain-gauge.html"><span class="mark" aria-hidden="true">G</span><span>Grain &amp; Gauge<small>Workshop supply</small></span></a>
+    <nav aria-label="Store"><a href="#departments">Departments</a><a href="#catalog">Shop all</a></nav>
+    <button class="cart-trigger" type="button" aria-haspopup="dialog"><span>Cart</span><span id="cart-count">0</span></button>
+  </div>
+</header>
+<main>
+  <section class="hero shell">
+    <div class="hero-copy">
+      <h1>Make it.<br><em>Mend it.</em></h1>
+      <p>Timber, hardware and finishes for the things you build and the things you keep.</p>
+      <a class="button primary" href="#catalog">Shop the workshop <span aria-hidden="true">→</span></a>
+    </div>
+    <figure class="hero-photo"><img src="/grain-gauge/workbench.webp" alt="Wood offcuts and hand tools arranged on a sunlit workbench" fetchpriority="high"></figure>
+  </section>
+  <section id="departments" class="shell department-section" aria-labelledby="department-title">
+    <div class="section-title"><h2 id="department-title">Shop by department</h2><a href="#catalog">View all supplies <span aria-hidden="true">→</span></a></div>
+    <div class="departments" id="department-links"></div>
+  </section>
+  <section id="catalog" class="shell catalog" aria-labelledby="catalog-title">
+    <div class="section-title"><div><h2 id="catalog-title">Workshop catalog</h2><p id="result-count" role="status"></p></div></div>
+    <div class="filters">
+      <label class="search">Search supplies<input id="search" type="search" placeholder="Search oak, wood screws, paint…"></label>
+      <label>Department<select id="department"><option value="">All departments</option></select></label>
+      <label>Sort by<select id="sort"><option value="featured">Featured</option><option value="price-up">Price: low to high</option><option value="price-down">Price: high to low</option><option value="name">Name: A–Z</option></select></label>
+      <label class="stock-filter"><input id="stock" type="checkbox"> In stock only</label>
+    </div>
+    <div id="products" class="products"></div>
+    <button id="more" class="button secondary" type="button" hidden>Show more supplies</button>
+  </section>
+</main>
+<footer><div class="shell footer"><div><strong>Grain &amp; Gauge</strong><p>Woodworking and repair supplies</p></div><p>Demo store · Sample prices and inventory</p></div></footer>
+<dialog id="details" aria-labelledby="detail-title"><form method="dialog" class="dialog-top"><button class="close" aria-label="Close product details">×</button></form><div id="detail-body"></div></dialog>
+<dialog id="cart" aria-labelledby="cart-title"><form method="dialog" class="dialog-top"><button class="close" aria-label="Close cart">×</button></form><h2 id="cart-title">Your cart</h2><div id="cart-lines"></div><div id="cart-total"></div><p class="cart-note">Demo cart. No payment is collected.</p></dialog>
+<p id="feedback" class="feedback" role="status"></p>
+<!-- Paste the merchant widget snippet on the next line. -->
+</body>
+</html>

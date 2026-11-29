@@ -16,6 +16,44 @@ test('photo analysis returns unverified catalog hints',async t=>{
   });
 });
 
+test('Gemini falls back to an image-capable OpenRouter model',async t=>{
+  const providers=[];
+  t.mock.method(globalThis,'fetch',async (url,request)=>{
+    providers.push(url);
+    const body=JSON.parse(request.body);
+    if(url.includes('googleapis.com')) {
+      assert.equal(body.contents[0].parts[1].inlineData.mimeType,'image/jpeg');
+      return new Response(null,{status:429});
+    }
+    assert.equal(body.model,'fallback-vision');
+    assert.equal(body.messages[1].content[1].image_url.url,photo);
+    return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({
+      item:'Dining chair',color:'Gray',brand:null,partType:'rear leg',modelHint:null,observation:'The back leg appears cracked.'
+    })}}]}));
+  });
+  const result=await inspectPhoto(photo,['rear leg'],{
+    GEMINI_API_KEY:'test',OPENROUTER_API_KEY:'test',OPENROUTER_PART_VISION_MODEL:'fallback-vision'
+  });
+  assert.equal(providers.length,2);
+  assert.equal(result.color,'Gray');
+  assert.equal(result.modelHint,null);
+  assert.equal(result.suggestedPartType,'rear leg');
+});
+
+test('merchant listings expose CSV price, stock, and merchant-selected related SKUs',()=>{
+  const csv=[
+    'sku,product_name,part_type,product_url,compatible_models,price,currency,stock,related_skus',
+    'LEG,Rear leg,leg,https://store.example/leg,A12,35,INR,in_stock,SCREW',
+    'SCREW,Mounting screw,screw,https://store.example/screw,A12,5,INR,out_of_stock,'
+  ].join('\n');
+  const result=matchPart(catalogFromCsv(csv),{partType:'leg',model:'A12'});
+  assert.equal(result.matches[0].price,35);
+  assert.equal(result.matches[0].stock,'in_stock');
+  assert.equal(result.related[0].sku,'SCREW');
+  assert.equal(result.related[0].stock,'out_of_stock');
+  assert.throws(()=>catalogFromCsv(csv.replace('in_stock,SCREW','in_stock,MISSING')),error=>error.status===400);
+});
+
 test('merchant onboarding, catalog, and match API',async t=>{
   const probe=createServer();
   probe.listen(0,'127.0.0.1');
@@ -26,7 +64,7 @@ test('merchant onboarding, catalog, and match API',async t=>{
   const storefront='https://furniture.example';
   const child=spawn(process.execPath,['server/main.mjs'],{
     env:{...process.env,PORT:String(port),HOST:'127.0.0.1',PUBLIC_URL:origin,NODE_ENV:'test',
-      DATABASE_URL:'',DATABASE_PATH:':memory:',HF_TOKEN:'',HF_PART_VISION_MODEL:''},
+      DATABASE_URL:'',DATABASE_PATH:':memory:',HF_TOKEN:'',HF_PART_VISION_MODEL:'',GEMINI_API_KEY:'',OPENROUTER_API_KEY:'',OLLAMA_PART_VISION_MODEL:''},
     stdio:['ignore','pipe','pipe']
   });
   t.after(async()=>{
