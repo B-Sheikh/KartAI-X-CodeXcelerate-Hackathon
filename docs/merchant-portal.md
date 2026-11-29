@@ -30,6 +30,12 @@ flowchart LR
 
 See the [setup and API guide](replacement-widget-api.md) for the CSV columns, installation details, and deployment configuration. The [clothing storefront](http://localhost:4176/#studio) is the separate shopper-facing demo.
 
+## Continue a store search on WhatsApp
+
+After an eligible adult project administrator configures the [Twilio Sandbox](hosted-stylist.md#twilio-sandbox-demo) on the merchant service, an enabled widget with an uploaded catalog shows **Chat with this store on WhatsApp**. The same installation snippet works. Demo phones first join the Twilio Sandbox, then click the widget link and send the prefilled store-selection message. Ask a product question in that chat to receive matches and links from the selected store. For a compatibility question, include the actual product model and any relevant measurements in millimetres.
+
+Each store link opens the shared sandbox number with its own store selection. Sending another store’s selection switches the active catalog. Send `EXIT STORE` to leave; the selection expires after 24 hours of inactivity. This is a text-only sandbox demo for joined testers. On the host, set `WHATSAPP_TRANSPORT=twilio` and the three Twilio settings from the guide, and use the merchant service’s exact public HTTPS URL followed by `/webhooks/twilio/whatsapp` as the Twilio **POST** callback. Use a separate sandbox configuration if an existing deployment needs its own callback.
+
 ## Grain & Gauge local demo
 
 On Windows, run `Start Afterform Demo.bat`. It starts the merchant workspace on port 4176, Grain & Gauge on port 4180, and local Ollama. The first run downloads the vision model if needed.

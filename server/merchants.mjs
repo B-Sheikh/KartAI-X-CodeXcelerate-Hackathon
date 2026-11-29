@@ -1,7 +1,7 @@
 import {randomBytes} from 'node:crypto';
 import {catalogFromCsv,clean,httpError,inspectPhoto,photoAnalysisAvailable,matchPart,recommendProducts,recommendationFilters,publicUrl} from './part-matching.mjs';
 
-export function merchantBackend({origin,raw,json,limit,db,env}) {
+export function merchantBackend({origin,raw,json,limit,db,env,whatsappLink}) {
   const {get,all,run}=db;
   const clients=(req)=>req.socket.remoteAddress || 'unknown';
   async function body(req,max=16384) {
@@ -81,7 +81,13 @@ export function merchantBackend({origin,raw,json,limit,db,env}) {
       res.writeHead(204,{'Access-Control-Allow-Methods':action==='config'?'GET':'POST','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'600'});
       return res.end();
     }
-    if(action==='config' && req.method==='GET') return json(res,200,{widget:config(row),photoAnalysis:photoAnalysisAvailable(env),finishSearch:JSON.parse(row.catalog).some(item=>item.preferences?.tags?.includes('photo finish')),modes:[...new Set(JSON.parse(row.catalog).map(item=>item.mode||'compatibility'))],filters:recommendationFilters(JSON.parse(row.catalog))});
+    if(action==='config' && req.method==='GET') {
+      const catalog=JSON.parse(row.catalog);
+      return json(res,200,{widget:config(row),photoAnalysis:photoAnalysisAvailable(env),
+        finishSearch:catalog.some(item=>item.preferences?.tags?.includes('photo finish')),
+        modes:[...new Set(catalog.map(item=>item.mode||'compatibility'))],filters:recommendationFilters(catalog),
+        whatsappUrl:catalog.length?whatsappLink?.(row.id)||null:null});
+    }
     if(action==='config'||req.method!=='POST') throw httpError(405,'Method unavailable.');
     if(!requestOrigin) throw httpError(403,'Open the widget from the registered storefront or service preview.');
     if(action==='loaded') {

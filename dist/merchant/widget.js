@@ -18,6 +18,7 @@
     root.innerHTML='<link rel="stylesheet" href="'+base+'/merchant/widget.css"><button class="launcher" hidden type="button"></button>'+
       '<dialog aria-labelledby="title"><header><div><h2 id="title">Find the right item</h2><p class="store"></p></div><form method="dialog"><button class="close" aria-label="Close catalog assistant">'+icon('close')+'</button></form></header>'+
       '<p class="intro">Enter your product model and the part you need. We’ll check the store’s catalog.</p>'+
+      '<a class="whatsapp-link" target="_blank" rel="noopener noreferrer" hidden>Chat with this store on WhatsApp</a>'+
       '<form class="match"><label class="mode" hidden>What do you need?<select name="mode"><option value="compatibility">Check compatibility</option><option value="recommendation">Find products</option></select></label>'+
       '<section class="photo" aria-labelledby="photo-title" hidden>'+
       '<h3 id="photo-title">Start with a photo</h3><p>Use good lighting and keep the item steady. Include the model label if you can.</p>'+
@@ -220,8 +221,12 @@
       if(!response.ok) throw Error(payload.error || 'The catalog assistant could not connect. Try again.');
       return payload;
     }
-    const ready=api('config').then(({widget,photoAnalysis,finishSearch,modes=[],filters={}})=>{
+    const ready=api('config').then(({widget,photoAnalysis,finishSearch,modes=[],filters={},whatsappUrl})=>{
       $('.store').textContent=widget.name;
+      if(whatsappUrl) {
+        $('.whatsapp-link').href=whatsappUrl;
+        $('.whatsapp-link').hidden=false;
+      }
       host.style.setProperty('--af-color',widget.color);
       const rgb=widget.color.slice(1).match(/../g).map(hex=>parseInt(hex,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
       host.style.setProperty('--af-text',(.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2])>.179?'#121018':'#fff');

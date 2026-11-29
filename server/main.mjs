@@ -8,6 +8,7 @@ import {stylist, reviseLook, clean, hostedStylistConfigured} from './stylist.mjs
 import {whatsapp} from './whatsapp.mjs';
 import {photoTransfer} from './photo-transfer.mjs';
 import {merchantBackend} from './merchants.mjs';
+import {merchantWhatsApp} from './merchant-whatsapp.mjs';
 
 const env = process.env;
 const port = Number(env.PORT || 4176);
@@ -65,9 +66,9 @@ async function chat(user,message) {
     return turn;
   } finally { active.delete(user.id); }
 }
-const wa=whatsapp({origin,get,run,hash,secret,chat,raw,error});
+const wa=whatsapp({origin,get,run,hash,secret,chat,raw,error,merchantReply:merchantWhatsApp({get,run,limit,env})});
 const transfer=photoTransfer({origin,raw,json,error,limit});
-const merchants=merchantBackend({origin,raw,json,limit,db,env});
+const merchants=merchantBackend({origin,raw,json,limit,db,env,whatsappLink:wa.merchantLink});
 
 async function authenticate(req,res,path,data,sessionHash) {
   limit('auth:'+req.socket.remoteAddress,20);

@@ -3,15 +3,16 @@ import {rupees} from '../dist/catalog.js';
 import {clean,hostedStylistConfigured} from './stylist.mjs';
 import {twilioSandbox} from './twilio-whatsapp.mjs';
 
-export function whatsapp({origin,get,run,hash,secret,chat,raw,error}) {
+export function whatsapp({origin,get,run,hash,secret,chat,raw,error,merchantReply}) {
   const env=process.env;
-  const transport=env.WHATSAPP_TRANSPORT||'meta';
   const sandbox=twilioSandbox({origin,raw,error,deliver});
+  const transport=env.WHATSAPP_TRANSPORT||(sandbox.ready?'twilio':'meta');
   const metaReady=Boolean(env.WHATSAPP_TOKEN&&/^\d+$/.test(env.WHATSAPP_PHONE_ID||'')&&
     env.WHATSAPP_APP_SECRET&&env.WHATSAPP_VERIFY_TOKEN&&/^v\d+\.0$/.test(env.WHATSAPP_GRAPH_VERSION||'')&&/^\d{8,15}$/.test(env.WHATSAPP_NUMBER||''));
-  const ready=Boolean(origin.startsWith('https:')&&hostedStylistConfigured()&&
-    (transport==='twilio'?sandbox.ready:transport==='meta'&&metaReady));
+  const ready=Boolean(origin.startsWith('https:')&&
+    (transport==='twilio'?sandbox.ready:transport==='meta'&&metaReady&&hostedStylistConfigured()));
   const processing=new Set();
+  const merchantLink=id=>ready&&transport==='twilio'?'https://wa.me/'+sandbox.number+'?text='+encodeURIComponent('STORE '+id):null;
 
   async function link(user) {
     if(!ready) throw error(503,'WhatsApp is unavailable.');
@@ -22,6 +23,10 @@ export function whatsapp({origin,get,run,hash,secret,chat,raw,error}) {
   }
   async function replyTo(message,phone,bsuid) {
     const body=clean(message.text?.body,1200);
+    if(transport==='twilio'&&phone&&merchantReply) {
+      const reply=await merchantReply(phone,body);
+      if(reply!==null) return reply;
+    }
     const code=body.match(/^LINK ([a-f0-9]{48})$/i);
     const [byIdentity,byPhone]=await Promise.all([
       bsuid?get('SELECT * FROM users WHERE whatsapp_user_id=?',bsuid):null,
@@ -121,5 +126,5 @@ export function whatsapp({origin,get,run,hash,secret,chat,raw,error}) {
     }
     res.end('OK');
   }
-  return {ready,link,webhook};
+  return {ready,link,webhook,merchantLink};
 }

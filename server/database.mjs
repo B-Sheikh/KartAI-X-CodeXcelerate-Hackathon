@@ -10,6 +10,7 @@ export async function openDatabase(env) {
     CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id INTEGER, expires BIGINT);
     CREATE TABLE IF NOT EXISTS merchants (id TEXT PRIMARY KEY, owner_id INTEGER NOT NULL, name TEXT NOT NULL, website_origin TEXT NOT NULL, label TEXT NOT NULL, color TEXT NOT NULL, placement TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1, catalog TEXT NOT NULL DEFAULT '[]', last_seen BIGINT);
     CREATE INDEX IF NOT EXISTS merchant_owner_idx ON merchants (owner_id);
+    CREATE TABLE IF NOT EXISTS merchant_whatsapp (sender_key TEXT PRIMARY KEY, merchant_id TEXT NOT NULL, last_query TEXT NOT NULL DEFAULT '', expires BIGINT NOT NULL);
     CREATE TABLE IF NOT EXISTS inbound (id TEXT PRIMARY KEY, reply TEXT, sent INTEGER DEFAULT 0, created BIGINT DEFAULT (${remote?"EXTRACT(EPOCH FROM CURRENT_TIMESTAMP)::bigint":"unixepoch()"}));`;
 
   if(remote) {
