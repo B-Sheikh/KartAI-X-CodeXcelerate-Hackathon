@@ -28,6 +28,16 @@ A merchant imports a CSV, customizes the launcher, and pastes one script into th
 
 </details>
 
+## From spreadsheet to storefront in a few minutes
+
+With a CSV ready and access to your website editor, the Merchant Workspace guides you through account creation, store details, catalog import, and button setup. Preview your button, copy the generated script, paste it into your site’s custom HTML, then use **Check installation**. The guide shows every step, so store owners can follow along without writing code.
+
+| Copy the button code | Paste it just above the closing body tag |
+| --- | --- |
+| ![Merchant Workspace with Copy install code and Check installation controls](docs/media/merchant-install.webp) | ![Illustration of the script placement in index.html](docs/media/merchant-paste.webp) |
+
+[Open the illustrated merchant setup guide](https://github.com/B-Sheikh/KartAI-X-CodeXcelerate-Hackathon/blob/codex/merchant-portal/docs/merchant-setup-guide.md)
+
 ## How it scales
 
 ```mermaid
